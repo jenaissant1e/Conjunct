@@ -1,0 +1,82 @@
+/* One small animation per AI. Only transform, opacity and dash offsets move. */
+.tk-mark { flex: none; overflow: hidden; color: var(--tk, var(--accent)); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme='daylight'] .tk-mark { color: color-mix(in oklab, var(--tk, var(--accent)) 68%, black); }
+.tk-mark * { transform-origin: 12px 12px; }
+.tk-fill { fill: currentColor; stroke: none; }
+.tk-dim { opacity: .25; }
+
+.tk-word { display: inline-block; white-space: nowrap; animation: tk-in 420ms var(--ease-out) both; }
+@keyframes tk-in { from { opacity: 0; transform: translateY(5px); } }
+.tk-word > span { color: transparent; background: linear-gradient(100deg, var(--text-2) 38%, var(--text-1) 48%, color-mix(in oklab, var(--tk, var(--accent)) 70%, var(--text-1)) 52%, var(--text-2) 62%) 100% 0 / 260% 100%; background-clip: text; -webkit-background-clip: text; animation: tk-shine 2.6s linear infinite; }
+@keyframes tk-shine { to { background-position: -60% 0; } }
+.tk-line { display: inline-flex; align-items: center; gap: 9px; }
+
+@keyframes tk-spin { to { transform: rotate(360deg); } }
+@keyframes tk-pulse { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
+.tk-turn { animation: tk-spin 9s linear infinite; }
+.tk-orbit { animation: tk-spin 1.9s cubic-bezier(.5, .15, .5, .85) infinite; }
+
+.tk-ray { animation: tk-ray 1.5s ease-in-out calc(var(--i) * -150ms) infinite; }
+@keyframes tk-ray { 0%, 100% { transform: scaleY(.62); opacity: .5; } 45% { transform: scaleY(1.04); opacity: 1; } }
+
+.tk-star { animation: tk-star 3.2s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes tk-star { 0% { transform: rotate(0) scale(.92); } 40% { transform: rotate(90deg) scale(.5); } 60% { transform: rotate(100deg) scale(.5); } 100% { transform: rotate(180deg) scale(.92); } }
+.tk-twinkle { transform-box: fill-box; transform-origin: center; animation: tk-twinkle 1.6s ease-in-out calc(var(--i) * -400ms) infinite; }
+@keyframes tk-twinkle { 0%, 100% { transform: scale(.1); opacity: .2; } 50% { transform: scale(1.15); opacity: 1; } }
+
+.tk-lift { animation: tk-lift 2.2s ease-in-out calc(var(--i) * -620ms) infinite; }
+@keyframes tk-lift { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(-11px); opacity: 1; } }
+
+.tk-petal { stroke-width: 1.6; transform-box: fill-box; transform-origin: 50% 100%; animation: tk-petal 2.1s ease-in-out calc(var(--i) * -350ms) infinite; }
+@keyframes tk-petal { 0%, 100% { transform: scale(.7); opacity: .4; } 50% { transform: scale(1); opacity: 1; } }
+
+.tk-core { animation: tk-core 1.9s ease-in-out infinite; }
+@keyframes tk-core { 50% { transform: scale(.72); } }
+
+.tk-wave { animation: tk-wave 1.7s linear infinite; }
+.tk-wave:nth-of-type(2) { animation-direction: reverse; opacity: .5; }
+@keyframes tk-wave { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+.tk-bubble { animation: tk-bubble 2s ease-out infinite; }
+@keyframes tk-bubble { 0% { transform: translateY(3px) scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(-2px, -9px); opacity: 0; } }
+
+.tk-moon { clip-path: circle(8.4px at 12px 12px) view-box; }
+.tk-shade { fill: var(--bg-1); stroke: none; animation: tk-shade 4s ease-in-out infinite alternate; }
+@keyframes tk-shade { from { transform: translateX(-15px); } to { transform: translateX(15px); } }
+
+.tk-forth { animation: tk-fold 2.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+.tk-back { animation: tk-fold 2.8s cubic-bezier(.6, 0, .3, 1) infinite reverse; opacity: .5; }
+@keyframes tk-fold { to { transform: rotate(120deg); } }
+
+.tk-draw { stroke-width: 2.4; stroke-dasharray: 100; animation: tk-draw 2.2s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes tk-draw { 0% { stroke-dashoffset: 100; } 50%, 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+.tk-run { stroke-width: 2.3; stroke-dasharray: 32 68; animation: tk-run 1.7s linear infinite; }
+@keyframes tk-run { to { stroke-dashoffset: -100; } }
+
+.tk-bar { stroke-width: 2.3; animation: tk-bar 1s ease-in-out calc(var(--i) * -270ms) infinite alternate; }
+@keyframes tk-bar { from { transform: scaleY(.18); } to { transform: scaleY(.95); } }
+
+.tk-eye { animation: tk-blink 3.4s ease-in-out infinite; }
+@keyframes tk-blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+.tk-pupil { animation: tk-look 3.4s ease-in-out infinite; }
+@keyframes tk-look { 0%, 12%, 88%, 100% { transform: none; } 24%, 44% { transform: translate(-1.7px, -.8px); } 56%, 78% { transform: translate(1.7px, -.8px); } }
+
+.tk-cell { animation: tk-pulse 1.35s ease-in-out calc(var(--i) * -150ms) infinite; }
+
+.tk-climb { animation: tk-climb 2.4s ease-in-out infinite; }
+@keyframes tk-climb { 0% { transform: none; opacity: 0; } 8%, 18% { transform: none; opacity: 1; } 30%, 42% { transform: translate(4.7px, -4.5px); } 54%, 66% { transform: translate(9.2px, -9px); } 78%, 90% { transform: translate(13.6px, -13.5px); opacity: 1; } 100% { transform: translate(13.6px, -13.5px); opacity: 0; } }
+
+.tk-body { stroke-width: 2.4; transform-origin: 12px 21px; animation: tk-body 2.4s ease-in-out infinite; }
+@keyframes tk-body { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.tk-head { animation: tk-head 2.4s ease-in-out infinite; }
+@keyframes tk-head { 0%, 100% { transform: translateY(7.5px); } 50% { transform: none; } }
+
+.tk-open { animation: tk-open 1.5s ease-in-out infinite; }
+.tk-close { animation: tk-open 1.5s ease-in-out infinite reverse; }
+@keyframes tk-open { 0%, 100% { transform: none; } 50% { transform: translateX(var(--tk-gap, 1.8px)); } }
+.tk-close { --tk-gap: -1.8px; }
+.tk-caret { stroke-width: 2.4; animation: tk-caret 1s steps(1) infinite; }
+@keyframes tk-caret { 50% { opacity: .15; } }
+
+/* Less motion: a still mark and plain text. */
+[data-motion='reduced'] .tk-mark *, [data-motion='reduced'] .tk-word, [data-motion='reduced'] .tk-word > span { animation: none !important; }
+[data-motion='reduced'] .tk-word > span { color: var(--text-2); background: none; }

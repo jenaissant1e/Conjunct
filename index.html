@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>Conjunct</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: var(--bg-0, #0b0b0c); }
+      #boot { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg-0, #0b0b0c); color: var(--text-2, #b0b0b6); font: 14px/1.5 var(--font-ui, 'Segoe UI', system-ui, sans-serif); transition: opacity .22s ease; }
+      #boot.is-done { opacity: 0; pointer-events: none; }
+      #boot img { animation: boot-in .42s cubic-bezier(.2, .8, .2, 1) both, boot-wait 1.8s 1s ease-in-out infinite alternate; }
+      #boot.is-bad img { animation: none; }
+      #boot-text { max-width: 52ch; text-align: center; margin: 0; }
+      #boot button { font: inherit; padding: 7px 16px; border-radius: 8px; border: 0; background: var(--text-1, #f1f1f2); color: var(--bg-1, #131314); }
+      @keyframes boot-in { from { opacity: 0; transform: scale(.86); } }
+      @keyframes boot-wait { to { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { #boot img { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="boot" class="boot"><img src="/icon.svg" alt="" width="72" height="72" /><p id="boot-text" role="status"></p></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

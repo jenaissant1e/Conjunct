@@ -1,0 +1,15 @@
+/* The prompt library. Classes start with pr-. */
+.pr { display: flex; flex-direction: column; height: 100%; padding: 28px 28px 0; gap: 18px; background: var(--bg-1); container: pr / inline-size; }
+.pr-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; } .pr-head h1 { font-size: var(--fs-xl); font-weight: 640; letter-spacing: -.02em; line-height: 1.25; } .pr-head p { margin-top: 2px; color: var(--text-2); }
+.pr-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pr-wait { display: grid; place-content: center; justify-items: center; gap: 12px; flex: 1; color: var(--text-2); }
+.pr-cols { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 24px; flex: 1; min-height: 0; }
+.pr-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; } .pr-list { flex: 1; min-height: 0; padding-bottom: 24px; overflow-y: auto; scrollbar-gutter: stable; }
+.pr-list section + section { margin-top: 12px; } .pr-list h3::first-letter { text-transform: uppercase; } .pr-list h3 { padding: 6px 10px 4px; color: var(--text-3); font-size: var(--fs-xs); font-weight: 500; }
+.pr-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 5px 10px; border-radius: calc(8px * var(--r-k)); color: var(--text-2); font-size: var(--fs-s); text-align: left; } .pr-item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pr-item svg { flex: none; color: var(--text-3); }
+.pr-item:hover { background: var(--bg-2); color: var(--text-1); } .pr-item.is-active { background: var(--bg-2); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line); } .pr-item:focus-visible { box-shadow: var(--focus); }
+.pr-preview { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding-bottom: 28px; } .pr-preview header { display: flex; align-items: center; gap: 10px; } .pr-preview h2 { font-size: var(--fs-l); font-weight: 600; overflow-wrap: anywhere; }
+.pr-lock, .pr-facts { display: flex; align-items: center; gap: 5px; color: var(--text-3); font-size: var(--fs-xs); } .pr-facts { flex-wrap: wrap; gap: 6px 10px; } .pr-tag { padding: 1px 8px; border-radius: 99px; background: var(--bg-3); color: var(--text-2); }
+.pr-body { flex: 1; min-height: 120px; margin: 0; padding: 16px; border-radius: var(--r-l); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); font: inherit; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
+.pr-form { display: flex; flex-direction: column; gap: 16px; padding-top: 2px; } .pr-bad { margin-top: 10px; color: var(--bad); } .pr-errors { max-height: 240px; margin: 6px 0 0; padding-left: 18px; overflow-y: auto; font-size: var(--fs-s); }
+@container pr (max-width: 620px) { .pr-cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 2fr) 3fr; gap: 12px; } }

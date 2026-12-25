@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-step="loading">
+<head><meta charset="utf-8"><title>Conjunct Setup</title><link rel="stylesheet" href="setup.css"></head>
+<body>
+<header data-tauri-drag-region>
+  <button id="min" aria-label="Minimise"><svg viewBox="0 0 10 10"><path d="M1 5h8"/></svg></button>
+  <button id="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>
+</header>
+<main>
+  <svg id="mark" viewBox="60 60 392 392" role="img" aria-label="Conjunct"><g transform="rotate(-45 256 256)"><path id="discs" fill-rule="evenodd"/><path id="almond" d="M256 178A102 102 0 0 1 256 334A102 102 0 0 1 256 178Z"/></g></svg>
+  <h1 id="title">Conjunct</h1>
+  <p id="text" aria-live="polite">Getting ready</p>
+  <div id="options"><label><input type="checkbox" id="desktop" checked><i></i>Add a desktop shortcut</label><p id="dir"></p></div>
+  <div id="percent" role="progressbar" aria-label="Installing" aria-valuemin="0" aria-valuemax="100"></div>
+  <button id="go">Install</button>
+</main>
+<script src="setup.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* Design tokens. Every colour in the app comes from here so the three themes work.
+   --accent / --accent-ink are set on <html> by src/shell/theme.ts from the selected model's company. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #5b8dff; }
+@property --accent-ink { syntax: '<color>'; inherits: true; initial-value: #0b0b0c; }
+
+:root {
+  /* Set by Settings > Appearance through attributes on <html> (see the end of this file). */
+  --r-k: 1; --density: 1; --chat-w: 780px; --fs-code: 13px;
+  --r-s: calc(6px * var(--r-k)); --r-m: calc(10px * var(--r-k)); --r-l: calc(14px * var(--r-k));
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
+  --font-ui: 'Geist Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Cascadia Code', Consolas, monospace;
+  --fs: 14px;                                   /* settings.fontSize */
+  --fs-s: calc(var(--fs) - 1px); --fs-xs: calc(var(--fs) - 2px); --fs-l: calc(var(--fs) + 2px); --fs-xl: calc(var(--fs) + 8px);
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);   /* selected tints */
+  --accent-line: color-mix(in oklab, var(--accent) 45%, transparent);
+  --ok-soft: color-mix(in oklab, var(--ok) 14%, transparent);
+  --warn-soft: color-mix(in oklab, var(--warn) 14%, transparent);
+  --bad-soft: color-mix(in oklab, var(--bad) 14%, transparent);
+  --focus: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent-line);
+  --z-pop: 500; --z-dialog: 400; --z-toast: 700; --z-tip: 800;
+  transition: --accent 400ms var(--ease-out), --accent-ink 400ms var(--ease-out);
+}
+
+:root, [data-theme='midnight'] {
+  color-scheme: dark;
+  --bg-0: #0b0b0c; --bg-1: #131314; --bg-2: #1b1b1d; --bg-3: #252528;
+  --bg-inset: #0e0e0f;                          /* wells: inputs, code blocks */
+  --line: rgb(255 255 255 / .075); --line-strong: rgb(255 255 255 / .15);
+  --text-1: #f1f1f2; --text-2: #b0b0b6; --text-3: #8f8f97;
+  --ok: #34c77b; --ok-fill: #34c77b; --warn-fill: #e5ab45; --warn: #e5ab45; --bad: #ff7070; --on-status: #0b0b0c;
+  --hl: rgb(255 255 255 / .07);                 /* 1px top highlight of raised surfaces */
+  --scrim: rgb(0 0 0 / .56);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px -4px rgb(0 0 0 / .45);
+  --shadow-3: 0 2px 4px rgb(0 0 0 / .4), 0 12px 28px -6px rgb(0 0 0 / .5), 0 32px 64px -16px rgb(0 0 0 / .55);
+  --syn-key: #c4a7f0; --syn-str: #9fd6a4; --syn-num: #f0b083; --syn-com: #85858e; --syn-fn: #8fbcf5; --syn-type: #7fd0cf; --syn-var: #e3c98f;
+  --diff-add: rgb(52 199 123 / .13); --diff-del: rgb(255 112 112 / .13);
+}
+[data-theme='graphite'] {
+  color-scheme: dark;
+  --bg-0: #1c1d1f; --bg-1: #242527; --bg-2: #2d2f32; --bg-3: #393b3f;
+  --bg-inset: #1f2022;
+  --line: rgb(255 255 255 / .085); --line-strong: rgb(255 255 255 / .17);
+  --text-1: #f3f3f1; --text-2: #c2c3c6; --text-3: #a9abb0;
+  --ok: #45d18a; --ok-fill: #3fc983; --warn-fill: #edb95c; --warn: #edb95c; --bad: #ff8a8a; --on-status: #131314;
+  --hl: rgb(255 255 255 / .08);
+  --scrim: rgb(10 10 12 / .52);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .28);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / .28), 0 6px 18px -4px rgb(0 0 0 / .34);
+  --shadow-3: 0 2px 4px rgb(0 0 0 / .28), 0 12px 28px -6px rgb(0 0 0 / .38), 0 32px 64px -16px rgb(0 0 0 / .42);
+  --syn-key: #cdb4f5; --syn-str: #a9dcae; --syn-num: #f3bb93; --syn-com: #9c9ea4; --syn-fn: #9fc7f8; --syn-type: #90d8d6; --syn-var: #e8d2a0;
+  --diff-add: rgb(69 209 138 / .14); --diff-del: rgb(255 138 138 / .14);
+}
+[data-theme='daylight'] {
+  color-scheme: light;
+  --bg-0: #ececee; --bg-1: #f8f8f9; --bg-2: #ffffff; --bg-3: #e7e7ea;
+  --bg-inset: #f1f1f3;
+  --line: rgb(18 18 28 / .1); --line-strong: rgb(18 18 28 / .2);
+  --text-1: #17171a; --text-2: #48484f; --text-3: #62626b;
+  --ok: #117541; --ok-fill: #27a862; --warn-fill: #d08a1c; --warn: #875200; --bad: #bf2838; --on-status: #ffffff;
+  --hl: rgb(255 255 255 / .9);
+  --scrim: rgb(30 30 38 / .32);
+  --shadow-1: 0 1px 2px rgb(20 20 40 / .07);
+  --shadow-2: 0 1px 2px rgb(20 20 40 / .07), 0 6px 18px -4px rgb(20 20 40 / .12);
+  --shadow-3: 0 2px 4px rgb(20 20 40 / .06), 0 12px 28px -6px rgb(20 20 40 / .14), 0 32px 64px -16px rgb(20 20 40 / .2);
+  --syn-key: #7a3fc0; --syn-str: #1f7040; --syn-num: #a84a12; --syn-com: #6b6b74; --syn-fn: #1f5fb8; --syn-type: #0f6f70; --syn-var: #805800;
+  --diff-add: rgb(17 117 65 / .11); --diff-del: rgb(191 40 56 / .1);
+}
+
+/* ---------- Settings > Appearance ---------- */
+[data-corners='sharp'] { --r-k: .3; }
+[data-corners='round'] { --r-k: 1.45; }
+[data-density='compact'] { --density: .84; }
+[data-chat='narrow'] { --chat-w: 640px; }
+[data-chat='wide'] { --chat-w: 1080px; }
+/* Flat: no raised edges; floating things keep one thin shadow so they still separate from what is under them. */
+:root[data-depth='off'], [data-depth='off'] [data-theme] { --hl: transparent; --shadow-1: none; --shadow-2: none; --shadow-3: 0 4px 14px rgb(0 0 0 / .22); }

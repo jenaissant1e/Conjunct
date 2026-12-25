@@ -1,0 +1,27 @@
+[
+  { "name": "first in, first out, each conversation apart",
+    "ops": [
+      { "op": "push", "item": { "id": "1", "conversation_id": "a", "text": "one", "attachments": [], "created_at": "2026-01-01T00:00:00.000Z", "status": "queued" } },
+      { "op": "push", "item": { "id": "2", "conversation_id": "b", "text": "other", "attachments": [], "created_at": "2026-01-01T00:00:01.000Z", "status": "queued" } },
+      { "op": "push", "item": { "id": "3", "conversation_id": "a", "text": "two", "attachments": [{ "path": "C:\\p.png", "name": "p.png", "kind": "image", "size": 9 }], "created_at": "2026-01-01T00:00:02.000Z", "status": "queued" } }
+    ], "expect": { "a": ["1:queued:one", "3:queued:two"], "b": ["2:queued:other"] } },
+  { "name": "reorder keeps what it was not told about, and other conversations",
+    "seed": ["a1", "b1", "a2", "a3"],
+    "ops": [{ "op": "reorder", "conversation_id": "a", "ids": ["a3", "gone", "a1"] }], "expect": { "a": ["a3:queued:a3", "a1:queued:a1", "a2:queued:a2"], "b": ["b1:queued:b1"] } },
+  { "name": "send now moves to the head",
+    "seed": ["a1", "a2", "a3"], "ops": [{ "op": "promote", "id": "a3" }], "expect": { "a": ["a3:queued:a3", "a1:queued:a1", "a2:queued:a2"] } },
+  { "name": "edit and delete",
+    "seed": ["a1", "a2"], "ops": [{ "op": "edit", "id": "a1", "text": "  new words " }, { "op": "remove", "id": "a2" }], "expect": { "a": ["a1:queued:new words"] } },
+  { "name": "a failed message keeps its error until it is edited",
+    "seed": ["a1", "a2"], "ops": [{ "op": "status", "id": "a1", "status": "failed", "error": "No connection." }, { "op": "status", "id": "a2", "status": "failed", "error": "No connection." }, { "op": "edit", "id": "a2", "text": "again" }], "expect": { "a": ["a1:failed:a1:No connection.", "a2:queued:again"] } },
+  { "name": "flush gives failed messages another go",
+    "seed": ["a1", "b1"], "ops": [{ "op": "status", "id": "a1", "status": "failed", "error": "x" }, { "op": "status", "id": "b1", "status": "failed", "error": "x" }, { "op": "flush", "conversation_id": "a" }], "expect": { "a": ["a1:queued:a1"], "b": ["b1:failed:b1:x"] } },
+  { "name": "sent messages leave when the reply is over",
+    "seed": ["a1", "a2"], "ops": [{ "op": "status", "id": "a1", "status": "sending" }, { "op": "status", "id": "a1", "status": "sent" }, { "op": "settle", "conversation_id": "a" }], "expect": { "a": ["a2:queued:a2"] } },
+  { "name": "clear leaves what is on its way",
+    "seed": ["a1", "a2", "b1"], "ops": [{ "op": "status", "id": "a1", "status": "sending" }, { "op": "clear", "conversation_id": "a" }], "expect": { "a": ["a1:sending:a1"], "b": ["b1:queued:b1"] } },
+  { "name": "nothing empty", "ops": [{ "op": "push", "item": { "id": "1", "conversation_id": "a", "text": "  ", "attachments": [], "created_at": "2026-01-01T00:00:00.000Z", "status": "queued" } }], "error": "Write a message first." },
+  { "name": "a missing message", "ops": [{ "op": "remove", "id": "nope" }], "error": "That message is no longer in the queue." },
+  { "name": "no editing on the way out", "seed": ["a1"], "ops": [{ "op": "status", "id": "a1", "status": "sending" }, { "op": "edit", "id": "a1", "text": "x" }], "error": "That message is already being sent." },
+  { "name": "restart", "seed": ["a1", "a2", "a3", "a4"], "ops": [{ "op": "status", "id": "a1", "status": "sent" }, { "op": "status", "id": "a2", "status": "sending" }, { "op": "status", "id": "a3", "status": "failed", "error": "x" }], "restart": true, "expect": { "a": ["a2:queued:a2", "a3:queued:a3", "a4:queued:a4"] } }
+]

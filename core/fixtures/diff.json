@@ -1,0 +1,14 @@
+[
+  { "name": "unchanged", "old": "a\nb\n", "new": "a\nb\n", "hunks": [] },
+  { "name": "both empty", "old": "", "new": "", "hunks": [] },
+  { "name": "change in the middle", "old": "a\nb\nc\n", "new": "a\nB\nc\n", "hunks": [{ "old_start": 1, "old_lines": ["b\n"], "new_start": 1, "new_lines": ["B\n"] }] },
+  { "name": "add at the end", "old": "a\n", "new": "a\nb\n", "hunks": [{ "old_start": 1, "old_lines": [], "new_start": 1, "new_lines": ["b\n"] }] },
+  { "name": "remove at the start", "old": "a\nb\n", "new": "b\n", "hunks": [{ "old_start": 0, "old_lines": ["a\n"], "new_start": 0, "new_lines": [] }] },
+  { "name": "from an empty file", "old": "", "new": "x\ny", "hunks": [{ "old_start": 0, "old_lines": [], "new_start": 0, "new_lines": ["x\n", "y"] }] },
+  { "name": "to an empty file", "old": "x\r\ny", "new": "", "hunks": [{ "old_start": 0, "old_lines": ["x\r\n", "y"], "new_start": 0, "new_lines": [] }] },
+  { "name": "newline at the end of the file", "old": "a\nb", "new": "a\nb\n", "hunks": [{ "old_start": 1, "old_lines": ["b"], "new_start": 1, "new_lines": ["b\n"] }] },
+  { "name": "only the line ending", "old": "a\r\nb\r\n", "new": "a\r\nb\n", "hunks": [{ "old_start": 1, "old_lines": ["b\r\n"], "new_start": 1, "new_lines": ["b\n"] }] },
+  { "name": "lone carriage returns are line ends", "old": "a\rb\r", "new": "a\rc\r", "hunks": [{ "old_start": 1, "old_lines": ["b\r"], "new_start": 1, "new_lines": ["c\r"] }] },
+  { "name": "two separate changes", "old": "1\n2\n3\n4\n5\n", "new": "one\n2\n3\n4\n5\n6\n", "hunks": [{ "old_start": 0, "old_lines": ["1\n"], "new_start": 0, "new_lines": ["one\n"] }, { "old_start": 5, "old_lines": [], "new_start": 5, "new_lines": ["6\n"] }] },
+  { "name": "byte order mark and umlauts", "old": "\ufeffä\nö\n", "new": "\ufeffä\nü\n", "hunks": [{ "old_start": 1, "old_lines": ["ö\n"], "new_start": 1, "new_lines": ["ü\n"] }] }
+]

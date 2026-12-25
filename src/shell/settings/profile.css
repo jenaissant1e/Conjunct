@@ -1,0 +1,26 @@
+.pf { --tl-1: color-mix(in oklab, var(--ok) 28%, var(--bg-2)); --tl-2: color-mix(in oklab, var(--ok) 50%, var(--bg-2)); --tl-3: color-mix(in oklab, var(--ok) 74%, var(--bg-2)); --tl-4: var(--ok); max-width: 780px; margin: 0 auto; }
+.pf-head { display: flex; flex-direction: column; align-items: center; padding: 18px 0 30px; text-align: center; }
+.pf-head h2 { margin-top: 16px; font-size: calc(var(--fs) + 9px); font-weight: 600; letter-spacing: -.022em; line-height: 1.25; overflow-wrap: anywhere; }
+.pf-head p { margin-top: 2px; color: var(--text-3); }
+.pf-actions { display: flex; gap: 8px; margin-top: 18px; }
+.pf-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 18px 0; border-block: 1px solid var(--line); }
+.pf-facts > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 8px; text-align: center; }
+.pf-facts > div + div { border-left: 1px solid var(--line); }
+.pf-facts dd { margin: 0; font-size: calc(var(--fs) + 5px); font-weight: 600; letter-spacing: -.015em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-facts dt { color: var(--text-3); font-size: var(--fs-xs); }
+.pf-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 30px 0 14px; }
+.pf-sec h3 { font-weight: 600; }
+.pf-chart { min-height: 232px; }
+.pf-chart:has(.tl-day) { min-height: 0; }
+.pf-top { list-style: none; margin: 0; padding: 0; }
+.pf-top li { display: flex; align-items: center; gap: 11px; padding: 11px 0; }
+.pf-top li + li { border-top: 1px solid var(--line); }
+.pf-top span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-top small { color: var(--text-3); font-size: var(--fs-s); }
+.pf-top b { width: 44px; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pf-wait { display: grid; place-items: center; min-height: 240px; color: var(--text-3); }
+.pf-form { display: flex; flex-direction: column; gap: 18px; }
+.pf-form-pic { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pf-card { display: grid; place-items: center; aspect-ratio: 1200 / 630; margin-bottom: 12px; border-radius: var(--r-l); overflow: hidden; background: var(--bg-inset); }
+.pf-card img { display: block; width: 100%; }
+@media (max-width: 860px) { .pf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; } .pf-facts > div:nth-child(4) { border-left: 0; } }

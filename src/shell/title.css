@@ -1,0 +1,11 @@
+.sh-bar { padding-left: 0; gap: 6px; }
+.sh-topnav { display: flex; align-items: center; gap: 2px; height: 100%; padding: 0 8px 0 10px; flex: none; min-width: 242px; }
+.sh-topnav-gap { flex: 1; min-width: 14px; align-self: stretch; }
+.sh-topnav .ui-iconbtn { width: 32px; height: 30px; }
+.sh-topnav .ui-iconbtn:disabled { opacity: .35; }
+.sh-topnav .ui-seg-opt { width: 34px; height: 26px; padding: 0; display: grid; place-items: center; }
+
+/* a newer version is out */
+.sh-update { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; margin-right: 8px; padding: 0 10px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sh-update:hover { filter: brightness(1.08); } .sh-update:disabled { opacity: .75; cursor: default; }
+.sh-notes { display: block; max-height: 120px; margin-top: 6px; overflow-y: auto; white-space: pre-wrap; color: var(--text-2); }

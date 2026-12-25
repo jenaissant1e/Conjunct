@@ -1,0 +1,43 @@
+{
+  "externs": {
+    "Attachment": { "rust": "crate::model::Attachment", "ts": "import('./types').Attachment" }
+  },
+  "enums": {
+    "QueueStatus": ["queued", "sending", "sent", "failed"],
+    "DiffSide": ["accept", "revert"]
+  },
+  "structs": {
+    "QueuedMessage": { "id": "string", "conversation_id": "string", "text": "string", "attachments": "Attachment[]", "created_at": "string", "status": "QueueStatus", "error": "string?" },
+    "QueueUpdate": { "conversation_id": "string", "items": "QueuedMessage[]" },
+    "Preset": { "id": "string", "title": "string", "body": "string", "tags": "string[]", "created_at": "string", "updated_at": "string", "builtin": "bool" },
+    "PresetDraft": { "id": "string?", "title": "string", "body": "string", "tags": "string[]" },
+    "PresetError": { "index": "u32", "title": "string", "message": "string" },
+    "PresetImport": { "added": "u32", "skipped": "u32", "errors": "PresetError[]", "presets": "Preset[]" },
+    "Hunk": { "old_start": "u32", "old_lines": "string[]", "new_start": "u32", "new_lines": "string[]" },
+    "DiffResult": { "clean": "bool", "hunks": "Hunk[]" }
+  },
+  "commands": {
+    "queue_list": { "args": { "conversationId": "string" }, "result": "QueuedMessage[]" },
+    "queue_push": { "args": { "conversationId": "string", "text": "string", "attachments": "Attachment[]" }, "result": "QueuedMessage[]" },
+    "queue_edit": { "args": { "id": "string", "text": "string" }, "result": "QueuedMessage[]" },
+    "queue_remove": { "args": { "id": "string" }, "result": "QueuedMessage[]" },
+    "queue_reorder": { "args": { "conversationId": "string", "ids": "string[]" }, "result": "QueuedMessage[]" },
+    "queue_promote": { "args": { "id": "string" }, "result": "QueuedMessage[]" },
+    "queue_status": { "args": { "id": "string", "status": "QueueStatus", "error": "string?" }, "result": "QueuedMessage[]" },
+    "queue_flush": { "args": { "conversationId": "string" }, "result": "QueuedMessage[]" },
+    "queue_settle": { "args": { "conversationId": "string" }, "result": "QueuedMessage[]" },
+    "queue_clear": { "args": { "conversationId": "string" }, "result": "QueuedMessage[]" },
+    "preset_list": { "args": {}, "result": "Preset[]" },
+    "preset_save": { "args": { "draft": "PresetDraft" }, "result": "Preset[]" },
+    "preset_duplicate": { "args": { "id": "string" }, "result": "Preset[]" },
+    "preset_delete": { "args": { "id": "string" }, "result": "Preset[]" },
+    "preset_import": { "args": { "path": "string" }, "result": "PresetImport" },
+    "preset_export": { "args": { "path": "string" }, "result": "void" },
+    "diff_compute": { "args": { "oldText": "string", "newText": "string" }, "result": "DiffResult" },
+    "diff_apply": { "args": { "text": "string", "hunk": "Hunk", "side": "DiffSide" }, "result": "string" }
+  },
+  "events": {
+    "vc:queue": "QueueUpdate",
+    "vc:presets": "Preset[]"
+  }
+}

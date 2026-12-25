@@ -1,0 +1,49 @@
+CONJUNCT
+
+What it is
+A Windows app that puts your AIs in one place, for chatting and for coding on real projects.
+
+Install
+1. Run "Conjunct Setup.exe".
+2. Windows may say "unknown publisher", because the app is not signed. If you got the file directly from
+   the person you know, choose "More info", then "Run anyway". If you got it anywhere else, don't run it.
+3. Open the app and connect one AI. One is enough.
+
+Connect an AI
+- OpenCode, Claude, Codex (ChatGPT) or Antigravity: if it says "Install" or "Get it", press it. That installs the company's own free program.
+  The normal Claude, ChatGPT and Antigravity desktop apps are not enough on their own.
+- Press "Sign in". That company's own window opens and you sign in there with your account.
+- Conjunct never sees or stores your password. Nobody else's account is in the app.
+
+Use your own API key instead
+Connections > Your API keys > Add API. Pick the service (or "Any API" and type its address), paste your key, press
+"Test and find models". The key is kept in Windows Credential Manager on your PC and sent only to that service.
+Models running on your own PC (Ollama, LM Studio) work too, without a key. This part needs the free OpenCode program.
+The service charges your own account for what you use.
+
+Use it with a project
+Switch to Code, open a folder and write what you want. Rules (AGENTS.md, CLAUDE.md, opencode.json, .opencode)
+and OpenCode agents are found by themselves, also when they are in a folder above the one you opened.
+
+New in 1.4.0
+- See everything an AI does as it works: its thoughts, each command with its output and every change. Prefer it
+  short? Settings > Appearance > AI activity.
+- Pages an AI makes open in Eye, the built-in browser, beside the chat. So do links.
+
+New in 1.3.0
+- VisionCode is now called Conjunct, with a new logo. Your chats, settings and API keys stay.
+
+New in 1.2.0
+- Two AIs at once: press the second AI button next to the model name. Both get every message and answer side by side.
+- Your own agents (Agents in the sidebar): give an AI a role and instructions, then use it in any chat.
+- When an AI reaches its limit, Conjunct offers another AI you connected. Settings can make it switch by itself.
+- Own API keys show what a chat costs, and you can set the most to spend per month. Check the prices: your
+  service's bill is what counts.
+- AIs can use a browser in Code (Settings > Capabilities > Browser control, off until you turn it on). Each chat
+  asks you first. Passwords, codes and card details are always left to you.
+
+Where your things are
+%LOCALAPPDATA%\Conjunct\data  (chats and settings, only on your PC)
+If you used VisionCode before, Conjunct keeps using %LOCALAPPDATA%\VisionCode\data. Do not delete that folder.
+
+Needs Windows 11, or Windows 10 with Microsoft Edge WebView2.

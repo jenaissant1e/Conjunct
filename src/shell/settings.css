@@ -1,0 +1,21 @@
+/* Settings as a window over the app. Rows are plain lines; groups in the list are split by a rule, not a heading. */
+.ui-dialog:has(> .ui-dialog-body > .sh-settings) { height: min(820px, 100%); background: var(--bg-1); overflow: hidden; }
+.ui-dialog:has(> .ui-dialog-body > .sh-settings) > .ui-dialog-head { padding: 9px 12px 9px 18px; border-bottom: 1px solid var(--line); }
+.ui-dialog:has(> .ui-dialog-body > .sh-settings) > .ui-dialog-head h2 { font-size: var(--fs); }
+.ui-dialog-body:has(> .sh-settings) { flex: 1; padding: 0; overflow: hidden; }
+.sh-settings { height: 100%; }
+.sh-settings .sh-tabs { width: 220px; padding: 16px; background: var(--bg-0); }
+.sh-settings .sh-tab-group + .sh-tab-group { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sh-settings .sh-tabs button:not(.is-hit) { width: 100%; height: 33px; padding: 0 10px; color: var(--text-1); }
+.sh-settings .sh-tabs svg { flex: none; color: var(--text-2); } .sh-settings .is-active svg { color: var(--text-1); }
+.sh-settings .sh-panel { max-width: none; padding: 20px 20px 48px 22px; }
+.sh-settings .sh-panel h1, .sh-settings .sh-group { font-size: var(--fs-m, 15px); font-weight: 600; letter-spacing: -.005em; line-height: 1.4; }
+.sh-settings .sh-panel h1 { margin-bottom: 14px; }
+.sh-settings .sh-panel h1:has(+ .sh-group) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.sh-settings .sh-group { margin: 0 0 4px; } .sh-settings .sh-set + .sh-group { margin-top: 34px; }
+.sh-settings .sh-set { padding: 12px 0; min-height: 53px; } .sh-settings .sh-group + .sh-set { border-top: 0; }
+.sh-settings .sh-embed { flex: 1; min-width: 0; }
+.sh-settings .sh-embed :is(.tl-page, .sh-page-in) { max-width: none; padding: 20px 20px 40px 22px; }
+.sh-settings .sh-embed :is(.tl, .sh-page) { background: none; }
+.sh-settings .sh-embed h1 { font-size: var(--fs-m, 15px); font-weight: 600; }
+.sh-settings .sh-tabs button.is-active { background: color-mix(in oklab, var(--text-1) 11%, transparent); }

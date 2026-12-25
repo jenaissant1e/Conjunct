@@ -1,0 +1,10 @@
+node_modules
+dist
+.cache
+target
+/tools
+src-tauri/gen
+data
+installer/gen
+/release
+!core/vision-core/data/
