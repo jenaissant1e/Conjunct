@@ -86,6 +86,13 @@ cargo test --manifest-path src-tauri/Cargo.toml   # desktop app
 | `core` | Shared Rust core without a window: chats, queue, prompt library ([details](docs/CORE.md)) |
 | `installer` | The setup window |
 
+## Contributors
+
+| | |
+|---|---|
+| [<img src="https://github.com/jenaissant1e.png?size=64" width="32" alt="">](https://github.com/jenaissant1e) | **[jenaissant1e](https://github.com/jenaissant1e)**: idea, design and direction |
+| [<img src="https://github.com/claude.png?size=64" width="32" alt="">](https://claude.com/claude-code) | **[Claude](https://claude.com/claude-code)** by Anthropic: code |
+
 ## Coming from VisionCode
 
 Conjunct is the new name for VisionCode. It keeps using your existing data folder, so chats, settings and API keys carry over.
