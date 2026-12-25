@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
-import { ArrowUpCircle, Blocks, BookOpen, CodeXml, FolderOpen, Gauge, Keyboard, Monitor, Palette, Pencil, PlugZap, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkle, TextQuote, Trash2, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowUpCircle, Blocks, BookOpen, CodeXml, FolderOpen, Gauge, Keyboard, Monitor, Palette, Pencil, PlugZap, Plus, Search, ShieldCheck, Smartphone, SlidersHorizontal, Sparkle, TextQuote, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { api } from '../lib/api'
 import { motion } from 'motion/react'
 import { useStore } from '../lib/store'
 import { AppIcon } from '../ui/Mark'
+import { PhoneSettings } from '../phone/PhoneSettings'
+import { openWelcome } from './Welcome'
 import { checkUpdate, installUpdate, megabytes, useUpdate } from './update'
 import type { AppInfo, Prompt, Settings as S, Space } from '../lib/types'
 import { Button, confirm, cx, Dialog, IconButton, Kbd, Logo, Select, Spinner, Switch, TextArea, TextField } from '../ui'
@@ -14,7 +16,7 @@ import { Code } from './settings/Code'
 import { change, Field, INDEX, TAB_NAME, useAutosave } from './settings/common'
 import { Permissions } from './settings/Permissions'
 import { Profile } from './settings/Profile'
-import { leaveSettings, openSettings, useShell, type SettingsTab } from './state'
+import { closeSettings, leaveSettings, openSettings, useShell, type SettingsTab } from './state'
 import './settings.css'
 
 const ExtensionsView = lazy(() => import('../tools/ExtensionsView'))
@@ -24,12 +26,12 @@ const GROUPS: [string, [SettingsTab, LucideIcon, string][]][] = [
   ['You', [['profile', UserRound, '#5b8dff'], ['connections', PlugZap, '#37b679'], ['usage', Gauge, '#e0a33c']]],
   ['Look and behaviour', [['appearance', Palette, '#d873b4'], ['defaults', SlidersHorizontal, '#6d7dff'], ['permissions', ShieldCheck, '#2fb8a6'], ['capabilities', Sparkle, '#9b6bff'], ['memory', BookOpen, '#c98a4b'], ['prompts', TextQuote, '#4da3ff']]],
   ['Projects', [['plugins', Blocks, '#ef8a4c'], ['code', CodeXml, '#7a8794']]],
-  ['App', [['shortcuts', Keyboard, '#7a8794'], ['updates', Monitor, '#4f9dbf']]],
+  ['App', [['phone', Smartphone, '#37b679'], ['shortcuts', Keyboard, '#7a8794'], ['updates', Monitor, '#4f9dbf']]],
 ]
 /** One line below the title, so a page says what it is for. */
 const ABOUT: Partial<Record<SettingsTab, string>> = {
   appearance: 'Colours, text, motion and how chats look.', defaults: 'Which AI starts, how it answers and when you hear from it.', permissions: 'What AIs may do in your projects without asking.', capabilities: 'What your AIs can use. Each switch applies to every AI from the next message on.',
-  memory: 'Notes your AIs can read and add to.', prompts: 'Texts you use often, one click away in the message box.', code: 'Instructions and tools for work in projects.', shortcuts: 'Everything you can do from the keyboard.', updates: 'Version, updates and where your data is.',
+  memory: 'Notes your AIs can read and add to.', prompts: 'Texts you use often, one click away in the message box.', code: 'Instructions and tools for work in projects.', phone: 'Your chats on your phone, over your own Wi-Fi.', shortcuts: 'Everything you can do from the keyboard.', updates: 'Version, updates and where your data is.',
 }
 const st = () => useStore.getState(), patch = change
 
@@ -86,11 +88,12 @@ function Prompts({ s }: { s: S }) {
 /** Newer versions, published on GitHub. */
 function NewVersion() {
   const { found, state, progress, checked } = useUpdate(), loading = state === 'loading'
-  return (
+  return (<>
+    <Field title="Setup questions" note="Name, look, animations and your first AI, one after the other."><Button onClick={() => { closeSettings(); openWelcome() }}>Open again</Button></Field>
     <Field title="Updates" note={loading ? `Downloading ${Math.round(progress * 100)}%. The setup opens when it is done.` : found ? <>Conjunct {found.version} is out ({megabytes(found.size)}).{found.notes && <span className="sh-notes selectable">{found.notes}</span>}</> : checked ? 'You have the newest version.' : 'Conjunct looks for new versions on GitHub. Nothing about you is sent.'}>
       {found ? <Button variant="primary" loading={loading} icon={<ArrowUpCircle size={15} />} onClick={() => void installUpdate()}>Update</Button> : <Button loading={state === 'checking'} onClick={() => void checkUpdate(true)}>Check for updates</Button>}
     </Field>
-  )
+  </>)
 }
 
 function Updates() {
@@ -144,7 +147,7 @@ export default function Settings() {
       {Embed ? <div className="sh-embed"><Suspense fallback={<div className="sh-waiting"><Spinner size={18} label="Opening" /></div>}><Embed /></Suspense></div>
         : <div className="sh-settings-body"><section key={tab} className="sh-panel" aria-labelledby="sh-tab"><h1 id="sh-tab" className={cx(tab === 'profile' && 'sr-only')}>{TAB_NAME[tab]}</h1>
           {ABOUT[tab] && <p className="sh-lead">{ABOUT[tab]}</p>}
-          {tab === 'profile' ? <Profile s={s} /> : tab === 'appearance' ? <Appearance s={s} /> : tab === 'defaults' ? <Defaults s={s} /> : tab === 'permissions' ? <Permissions s={s} /> : tab === 'capabilities' ? <Capabilities s={s} /> : tab === 'memory' ? <Memory s={s} /> : tab === 'prompts' ? <Prompts s={s} /> : tab === 'code' ? <Code s={s} /> : tab === 'shortcuts' ? <dl className="sh-keys">{SHORTCUTS.map(([k, w]) => <div key={k}><dt>{w}</dt><dd><Kbd>{k}</Kbd></dd></div>)}</dl> : <Updates />}
+          {tab === 'profile' ? <Profile s={s} /> : tab === 'appearance' ? <Appearance s={s} /> : tab === 'defaults' ? <Defaults s={s} /> : tab === 'permissions' ? <Permissions s={s} /> : tab === 'capabilities' ? <Capabilities s={s} /> : tab === 'memory' ? <Memory s={s} /> : tab === 'prompts' ? <Prompts s={s} /> : tab === 'code' ? <Code s={s} /> : tab === 'phone' ? <PhoneSettings /> : tab === 'shortcuts' ? <dl className="sh-keys">{SHORTCUTS.map(([k, w]) => <div key={k}><dt>{w}</dt><dd><Kbd>{k}</Kbd></dd></div>)}</dl> : <Updates />}
         </section></div>}
     </div>
   )

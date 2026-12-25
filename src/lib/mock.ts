@@ -227,7 +227,22 @@ const external: Record<T.TransferApp, T.ExternalSession[]> = {
 }
 const OLD_APP = (files[`${P1}\\src\\App.tsx`] ?? '').replace('main>', 'div>'), before = (rel: string): string | null => (rel.endsWith('frost.ts') ? OLD_TS : rel.endsWith('App.tsx') ? OLD_APP : null)
 let checkpoints: T.Checkpoint[] = [{ id: 'k1', sessionId: codeMain, messageId: need(codeMain).messages[1].id, createdAt: now - 27 * MIN, label: 'Before: plantingWindow should return a range', filesChanged: 2 }]
-let app: T.AppInfo = { version: '1.5.0', builtAt: now - 9 * HOUR, sourceDir: null, sourceNewer: false, dataDir: 'C:\\Users\\you\\AppData\\Local\\Conjunct' }
+let phone: T.PhoneLink = { on: false, url: null, connected: false }
+// Made-up models and numbers.
+const rank = (l: [string, number][], open = false): T.RankRow[] => l.map(([name, score], i) => ({ name, org: '', open: open || /GLM|Kimi|DeepSeek|Qwen|Llama/.test(name), score, votes: 9000 - i * 700 }))
+const RANKS: T.Rankings = { at: Date.now(), date: '2026-12-24',
+  overall: rank([['Sample GPT A (Max)', 1547], ['Sample Gemini B (High)', 1539], ['Sample Claude C (High)', 1531], ['Sample GLM D', 1498], ['Sample Kimi E', 1487], ['Sample Grok F', 1480], ['Sample DeepSeek G', 1466], ['Sample Qwen H', 1451]]),
+  reasoning: rank([['Sample Claude C (High)', 1571], ['Sample GPT A (Max)', 1566], ['Sample Gemini B (High)', 1549], ['Sample Kimi E', 1502]]), coding: rank([['Sample Claude C (High)', 1590], ['Sample GPT A (Max)', 1577], ['Sample GLM D', 1525], ['Sample Gemini B (High)', 1519]]),
+  web: rank([['Sample GPT A (Max)', 1938], ['Sample Claude C (High)', 1852], ['Sample GLM D', 1720]]), agent: rank([['Sample Claude C (High)', 34.9], ['Sample GPT A (Max)', 29.5]]), image: rank([['Sample Painter 1', 1301], ['Sample Painter 2', 1288]]), video: rank([['Sample Film 1', 1240]]),
+  models: [{ name: 'OpenAI: Sample GPT A', context: 1_050_000, input: 5, output: 30, created: 1_797_000_000 }, { name: 'Google: Sample Gemini B', context: 2_000_000, input: 2, output: 12, created: 1_796_000_000 }, { name: 'Anthropic: Sample Claude C', context: 1_000_000, input: 4, output: 20, created: 1_797_900_000 }, { name: 'Z.ai: Sample GLM D', context: 262_144, input: .6, output: 2.2, created: 1_790_000_000 }] }
+const FRIENDS: T.Friend[] = [
+  { id: 'f1', handle: 'mika', name: 'Mika', avatar: null, state: 'friend', online: true, mood: 'online', note: 'shipping tonight', kind: 'code', ai: 'Claude Opus 5.5', project: 'pixel-garden', since: new Date(Date.now() - 41 * 60_000).toISOString() },
+  { id: 'f2', handle: 'noor.k', name: 'Noor', avatar: null, state: 'friend', online: true, mood: 'busy', note: '', kind: null, ai: null, project: null, since: null },
+  { id: 'f3', handle: 'tomas', name: 'Tomas', avatar: null, state: 'friend', online: false, mood: null, note: null, kind: null, ai: null, project: null, since: null },
+  { id: 'f4', handle: 'juno_7', name: 'Juno', avatar: null, state: 'asks', online: false, mood: null, note: null, kind: null, ai: null, project: null, since: null },
+]
+let circle: T.Circle = { me: { handle: 'jenaissante', name: 'Jenaissante' }, list: FRIENDS }
+let app: T.AppInfo = { version: '1.6.0', builtAt: now - 9 * HOUR, sourceDir: null, sourceNewer: false, dataDir: 'C:\\Users\\you\\AppData\\Local\\Conjunct' }
 
 /* ---------- automations ---------- */
 const at = (h: number, m: number, addDays = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); d.setDate(d.getDate() + addDays); return d.getTime() }
@@ -451,9 +466,12 @@ const cmds: Record<string, (a: any) => unknown> = {
   app_info: () => app, app_update: async () => { await wait(1500); app = { ...app, builtAt: Date.now(), sourceNewer: false } }, reveal_path: () => undefined,
   helpers_list: ({ sessionId }) => (sessionId === swarm ? helpers : []), helper_log: ({ helperId }) => { const h = helpers.find(x => x.id === helperId)!; return { id: h.id, role: 'assistant', createdAt: now - 3 * MIN, status: h.state === 'working' ? 'streaming' : 'done', parts: h.state === 'waiting' ? helperParts.slice(0, 1) : helperParts } },
   site_show: ({ target }) => ({ url: /^https?:/.test(target) ? target : `http://127.0.0.1:43210/${target}`, local: true }),
-  github_can_sign_in: () => true, github_sign_in: () => slow(500, { userCode: 'WDJB-MJHT', url: 'https://github.com/login/device' }), github_sign_in_stop: () => {}, github_sign_in_wait: () => slow(6000, { login: 'jenaissante', name: 'Jenaissante', repos: 12, followers: 34, verified: true, avatar: null }),
+  phone_set: ({ on }) => (phone = { on, url: on ? 'http://192.168.1.20:47610/#k=sample-key-for-the-preview-only' : null, connected: false }), phone_link: () => phone, phone_answer: () => {}, rankings_get: () => slow(500, RANKS), friends_get: () => slow(200, circle), friends_join: ({ handle, name }) => slow(500, (circle = { ...circle, me: { handle: handle.replace(/^@/, '').toLowerCase(), name }, list: circle.list.length ? circle.list : FRIENDS })), friends_status: () => slow(100, undefined), friends_leave: () => { circle = { me: null, list: [] } },
+  friends_ask: ({ handle }) => { if (!/^@?[\w.-]{3,24}$/.test(handle)) throw 'Nobody was found with that username. Check the spelling.'; circle = { ...circle, list: [...circle.list, { ...FRIENDS[3], id: uid(), handle: handle.replace(/^@/, ''), name: handle.replace(/^@/, ''), state: 'asked' }] }; return slow(400, circle) },
+  friends_accept: ({ id }) => { circle = { ...circle, list: circle.list.map(f => (f.id === id ? { ...f, state: 'friend' as const } : f)) }; return slow(300, circle) }, friends_remove: ({ id }) => { circle = { ...circle, list: circle.list.filter(f => f.id !== id) }; return slow(300, circle) },
+  github_on_this_pc: () => slow(400, { login: 'jenaissante', name: 'Jenaissante', repos: 12, followers: 34, verified: true, avatar: null }), github_can_sign_in: () => true, github_sign_in: () => slow(500, { userCode: 'WDJB-MJHT', url: 'https://github.com/login/device' }), github_sign_in_stop: () => {}, github_sign_in_wait: () => slow(6000, { login: 'jenaissante', name: 'Jenaissante', repos: 12, followers: 34, verified: true, avatar: null }),
   github_find: ({ name }: { name: string }) => slow(500, { login: name.replace(/^.*\//, '').replace(/^@/, ''), name: 'Jenaissante', repos: 12, followers: 34, avatar: null }),
-  release_check: () => slow(500, { version: '1.6.0', notes: 'New: voice assistant.\nFixed: small things.', size: 17_300_000 }), release_install: async () => { for (let i = 1; i <= 20; i++) { await wait(150); emit('vc:update', { progress: i / 20 }) } throw 'This is a preview, so nothing is installed.' },
+  release_check: () => slow(500, { version: '1.7.0', notes: 'New: voice assistant.\nFixed: small things.', size: 17_300_000 }), release_install: async () => { for (let i = 1; i <= 20; i++) { await wait(150); emit('vc:update', { progress: i / 20 }) } throw 'This is a preview, so nothing is installed.' },
 }
 export function install() {
   installMock(async (cmd, args) => { await wait(8); const f = cmds[cmd]; if (!f) throw `The preview has no "${cmd}" command.`; return clone(await f(clone(args))) }, listen)

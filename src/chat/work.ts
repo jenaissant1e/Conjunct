@@ -9,14 +9,15 @@ export const setWork = (show: Work) => { useWork.setState({ show }); try { local
 
 /** Small things that can be shown or hidden; kept on this PC. */
 const LOOK = 'ui.look'
-interface Look { statusBar: boolean; tools: boolean; /** Null follows the calendar. */ christmas: boolean | null }
-const look = (): Look => { try { const j = JSON.parse(localStorage.getItem(LOOK) ?? '{}'); return { statusBar: j.statusBar === true, tools: j.tools === true, christmas: typeof j.christmas === 'boolean' ? j.christmas : null } } catch { return { statusBar: false, tools: false, christmas: null } } }
+interface Look { statusBar: boolean; tools: boolean; season: 'auto' | 'off' | 'christmas' | 'newyear'; /** Replies look like each AI's own app. */ own: boolean; /** Names a better AI for what is being typed. */ suggest: boolean }
+const look = (): Look => { try { const j = JSON.parse(localStorage.getItem(LOOK) ?? '{}'); return { statusBar: j.statusBar === true, tools: j.tools === true, season: ['off', 'christmas', 'newyear'].includes(j.season) ? j.season : j.christmas === false && j.season === undefined ? 'off' : 'auto', own: j.own !== false, suggest: j.suggest !== false } } catch { return { statusBar: false, tools: false, season: 'auto', own: true, suggest: true } } }
 export const useLook = create<Look>(look)
 export const setLook = (p: Partial<Look>) => { useLook.setState(p); try { localStorage.setItem(LOOK, JSON.stringify(useLook.getState())) } catch { /* only for this run then */ } }
 
-/** December until Epiphany, unless the user chose otherwise. */
-export const inSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)
-export const useChristmas = () => useLook(s => s.christmas ?? inSeason())
+export type Season = 'christmas' | 'newyear' | null
+/** Christmas from December 1, New Year from December 29 to January 5. */
+export const seasonOn = (d = new Date()): Season => { const m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 29) || (m === 0 && n <= 5) ? 'newyear' : m === 11 ? 'christmas' : null }
+export const useSeason = (): Season => useLook(s => (s.season === 'auto' ? seasonOn() : s.season === 'off' ? null : s.season))
 
 /** The end of a long output, the way a terminal leaves it on screen. */
 export function tail(text: string, lines = 14, chars = 4_000): { text: string; hidden: number } {

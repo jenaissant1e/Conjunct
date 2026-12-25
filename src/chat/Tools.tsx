@@ -36,7 +36,7 @@ export const DiffView = memo(function DiffView({ diff }: { diff: NonNullable<Too
     </div>
   )
 })
-function Stat({ diff }: { diff: NonNullable<ToolCall['diff']> }) {
+export function Stat({ diff }: { diff: NonNullable<ToolCall['diff']> }) {
   const s = useMemo(() => diffStat(diffLines(diff.oldText, diff.newText)), [diff])
   return <span className="ch-stat" aria-label={`${s.added} lines added, ${s.removed} removed`}>{s.added > 0 && <b className="is-add">+{s.added}</b>}{s.removed > 0 && <b className="is-del">-{s.removed}</b>}</span>
 }
@@ -45,7 +45,7 @@ function Io({ label, text }: { label: string; text: string }) {
   return <div className="ch-io"><span className="ch-io-label">{label}</span><pre tabIndex={0}>{long && !all ? text.slice(0, 6000) : text}</pre>{long && !all && <button type="button" className="ch-link" onClick={() => setAll(true)}>Show everything</button>}</div>
 }
 
-const Row = memo(function Row({ tool }: { tool: ToolCall }) {
+export const ToolRow = memo(function Row({ tool }: { tool: ToolCall }) {
   const [open, setOpen] = useState(false), root = useRoot(), inCode = useStore(s => s.space === 'code')
   const Icon = ICON[tool.kind] ?? Wrench, path = tool.diff?.path ?? tool.paths[0], more = !!(tool.input || tool.output || tool.diff)
   const cmd = tool.kind === 'execute', name = path && !cmd ? short(path, root) : tool.title || tool.kind
@@ -67,7 +67,7 @@ const Row = memo(function Row({ tool }: { tool: ToolCall }) {
 })
 
 /** A command the way a terminal shows it: what was run, then what it answered. */
-const Command = memo(function Command({ tool }: { tool: ToolCall }) {
+export const Command = memo(function Command({ tool }: { tool: ToolCall }) {
   const [all, setAll] = useState(false), busy = tool.status === 'running' || tool.status === 'pending', out = useMemo(() => tail(tool.output ?? ''), [tool.output]), full = tool.output ?? ''
   return (
     <div className={cx('ch-cmdrun', tool.status === 'failed' && 'is-failed')}>
@@ -80,20 +80,20 @@ const Command = memo(function Command({ tool }: { tool: ToolCall }) {
 /** An edit with its change in view; everything else is one line, with the reason when it failed. */
 const Step = memo(function Step({ tool }: { tool: ToolCall }) {
   if (tool.kind === 'execute') return <Command tool={tool} />
-  return <><Row tool={tool} />{tool.diff ? <div className="ch-step-more"><Whole what="change"><DiffView diff={tool.diff} /></Whole></div> : tool.status === 'failed' && tool.output && <div className="ch-step-more"><pre className="ch-step-why selectable" tabIndex={0}>{tail(tool.output).text}</pre></div>}</>
+  return <><ToolRow tool={tool} />{tool.diff ? <div className="ch-step-more"><Whole what="change"><DiffView diff={tool.diff} /></Whole></div> : tool.status === 'failed' && tool.output && <div className="ch-step-more"><pre className="ch-step-why selectable" tabIndex={0}>{tail(tool.output).text}</pre></div>}</>
 })
 
 export const ToolGroup = memo(function ToolGroup({ tools, live }: { tools: ToolCall[]; live: boolean }) {
   const [open, setOpen] = useState<boolean | null>(null), full = useWork(s => s.show === 'full')
   if (full) return <div className="ch-tools is-full">{tools.filter(t => !isTodo(t)).map(t => <Step key={t.id} tool={t} />)}</div>
-  if (tools.length === 1) return <div className="ch-tools"><Row tool={tools[0]} /></div>
+  if (tools.length === 1) return <div className="ch-tools"><ToolRow tool={tools[0]} /></div>
   const failed = tools.filter(t => t.status === 'failed').length, now = live ? tools.find(t => t.status === 'running' || t.status === 'pending') : undefined, show = open ?? false
   return (
     <div className="ch-tools">
       <button type="button" className={cx('ch-group', show && 'is-open')} aria-expanded={show} onClick={() => setOpen(!show)}>
         {now ? <Spinner size={13} /> : <Wrench size={14} aria-hidden />}<span>{toolSummary(tools)}</span>{failed > 0 && <span className="ch-bad">{failed} failed</span>}<ChevronRight size={13} className="ch-chev" aria-hidden />
       </button>
-      {show ? <div className="ch-group-rows">{tools.map(t => <Row key={t.id} tool={t} />)}</div> : now && <Row tool={now} />}
+      {show ? <div className="ch-group-rows">{tools.map(t => <ToolRow key={t.id} tool={t} />)}</div> : now && <ToolRow tool={now} />}
     </div>
   )
 })

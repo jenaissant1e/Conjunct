@@ -14,16 +14,16 @@ void main(){ float r=length(vP), w=fwidth(r); float a=1.0-smoothstep(1.0-w*1.5,1
  float f=haze(vD); c=mix(uBg,c,(0.18+0.82*f)*mix(0.14,1.0,min(vL,1.0))); gl_FragColor=vec4(c,a); }`
 const HALO_V = NODE_V.replace('varying float vL,vH,vD;', 'varying float vL,vH,vD,vT; uniform float uTime;').replace('vH=aHollow;', 'vH=aHollow; float ph=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453); vT=0.86+0.14*sin(uTime*(0.7+ph*1.6)+ph*6.283);')
 const HALO_F = `${FOG} uniform float uGlow; varying vec2 vP; varying vec3 vC; varying float vL,vH,vD,vT;
-void main(){ float r=length(vP); if(r>1.0) discard; float e=1.0-r; float g=pow(e,3.2)+0.55*pow(e,9.0)*2.0; vec2 q=abs(vP); float s=(exp(-q.x*58.0)+exp(-q.y*58.0))*pow(e,2.2)*0.55;
- float a=(g+s*vT)*uGlow*vT*vL*vL*(1.0-vH*0.75)*(0.2+0.8*haze(vD)); gl_FragColor=vec4(mix(vC,vec3(1.0),pow(e,8.0)*0.6)*a,a); }`
+void main(){ float r=length(vP); if(r>1.0) discard; float e=1.0-r; float g=pow(e,3.0);
+ float a=g*uGlow*vT*vL*vL*(1.0-vH*0.75)*(0.2+0.8*haze(vD)); gl_FragColor=vec4(mix(vC,vec3(1.0),pow(e,8.0)*0.6)*a,a); }`
 const CLOUD_V = `attribute vec3 aPos,aColor; attribute float aSize; varying vec2 vP; varying vec3 vC; varying float vS; void main(){ vP=position.xy; vC=aColor; vS=float(gl_InstanceID)*7.31; vec4 m=modelViewMatrix*vec4(aPos,1.0); m.xy+=position.xy*aSize; gl_Position=projectionMatrix*m; }`
 const CLOUD_F = `uniform float uTime,uCloud; varying vec2 vP; varying vec3 vC; varying float vS;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 void main(){ float r=length(vP); if(r>1.0) discard; vec2 p=vP*2.1+vS; float t=uTime*0.012; float c=n(p+t)*0.55+n(p*2.3-t)*0.3+n(p*5.1+t)*0.15; float a=pow(1.0-r,1.7)*smoothstep(0.22,0.85,c)*uCloud; gl_FragColor=vec4(vC*a,a); }`
 const LINK_V = `attribute vec3 aA,aB,aCa,aCb; attribute float aLit; uniform vec2 uView; uniform float uPx; varying vec3 vC; varying float vL,vD,vS;
-vec3 at(float t){ vec3 d=aB-aA; vec3 u=cross(d,vec3(0.21,0.93,0.3)); float l=length(d); vec3 m=(aA+aB)*0.5+normalize(u+vec3(1e-4))*l*0.11; float k=1.0-t; return aA*k*k+m*2.0*k*t+aB*t*t; }
+vec3 at(float t){ vec3 d=aB-aA; vec3 u=cross(d,vec3(0.21,0.93,0.3)); float l=length(d); vec3 m=(aA+aB)*0.5+normalize(u+vec3(1e-4))*l*0.0; float k=1.0-t; return aA*k*k+m*2.0*k*t+aB*t*t; }
 void main(){ float t=position.x; vec4 m=modelViewMatrix*vec4(at(t),1.0); vec4 p=projectionMatrix*m; vec4 q=projectionMatrix*modelViewMatrix*vec4(at(t+0.01),1.0);
- vec2 s=(q.xy/max(q.w,0.001)-p.xy/max(p.w,0.001))*uView; vec2 n=length(s)>1e-5?normalize(vec2(-s.y,s.x)):vec2(0.0,1.0); float w=(1.15+aLit*0.9)*uPx+1.0; p.xy+=n*position.y*w/uView*p.w;
+ vec2 s=(q.xy/max(q.w,0.001)-p.xy/max(p.w,0.001))*uView; vec2 n=length(s)>1e-5?normalize(vec2(-s.y,s.x)):vec2(0.0,1.0); float w=(0.45+aLit*0.55)*uPx+0.8; p.xy+=n*position.y*w/uView*p.w;
  vC=mix(aCa,aCb,t); vL=aLit; vD=-m.z; vS=position.y; gl_Position=p; }`
 const LINK_F = `${FOG} uniform float uInk; varying vec3 vC; varying float vL,vD,vS;
 void main(){ float e=1.0-smoothstep(0.35,1.0,abs(vS)); float a=e*uInk*(vL<0.5?mix(0.12,1.0,vL*2.0):mix(1.0,3.0,vL*2.0-1.0))*(0.1+0.9*haze(vD)); gl_FragColor=vec4(vC,min(a,0.95)); }`
@@ -37,7 +37,7 @@ const rgb = (hex: string): RGB => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2
 const SPACE = rgb('#05060d'), CORE = rgb('#ffdca8'), TAG = rgb(TAG_COLOR), MISSING = rgb(MISSING_COLOR), SPARK = rgb('#ffffff'), CLOUDS = 12
 const curve = (o: THREE.Vector3, p: Float32Array, a: number, b: number, t: number) => { // same curve as LINK_V
   const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2], bx = p[b * 3], by = p[b * 3 + 1], bz = p[b * 3 + 2], dx = bx - ax, dy = by - ay, dz = bz - az
-  const ux = dy * 0.3 - dz * 0.93, uy = dz * 0.21 - dx * 0.3, uz = dx * 0.93 - dy * 0.21, s = (Math.hypot(dx, dy, dz) * 0.11) / (Math.hypot(ux, uy, uz) || 1), k = 1 - t, m = 2 * k * t
+  const ux = dy * 0.3 - dz * 0.93, uy = dz * 0.21 - dx * 0.3, uz = dx * 0.93 - dy * 0.21, s = (Math.hypot(dx, dy, dz) * 0) / (Math.hypot(ux, uy, uz) || 1), k = 1 - t, m = 2 * k * t
   return o.set(ax * k * k + ((ax + bx) / 2 + ux * s) * m + bx * t * t, ay * k * k + ((ay + by) / 2 + uy * s) * m + by * t * t, az * k * k + ((az + bz) / 2 + uz * s) * m + bz * t * t)
 }
 const ease = (t: number) => 1 - Math.pow(1 - t, 3)
@@ -56,7 +56,7 @@ export class GraphScene {
   private sizes = new Float32Array(0); private lit = new Float32Array(0); private birth = new Float32Array(0); private widths = new Float32Array(0)
   private sx = new Float32Array(0); private sy = new Float32Array(0); private sr = new Float32Array(0); private sd = new Float32Array(0)
   private labelBox = document.createElement('div'); private labels: { el: HTMLDivElement; i: number }[] = []; private shown = new Set<string>(); private measure = document.createElement('canvas').getContext('2d')!
-  private hover = -1; private selected: string | null = null; private pointer: { x: number; y: number } | null = null; private down: { x: number; y: number } | null = null; private last = { id: '', t: 0 }
+  private hover = -1; private selected: string | null = null; private pointer: { x: number; y: number } | null = null; private down: { x: number; y: number } | null = null; private drag: { i: number; depth: number; moved: boolean } | null = null; private last = { id: '', t: 0 }
   private fly: { t: number; from: THREE.Vector3; look: THREE.Vector3; dir: THREE.Vector3; dist: number; id: string | null; to?: THREE.Vector3 } | null = null
   private inset = 0; private insetNow = 0; private raf = 0; private clock = 0; private before = 0; private dirty = 2; private touched = -1e9; private born = false; private framed = false; private auto = true; private reduced = false; private inside = false; private onScreen = true; private w = 1; private h = 1; private radius = 200
   private off: (() => void)[] = []
@@ -75,9 +75,9 @@ export class GraphScene {
     const mat = (v: string, f: string, u: Record<string, THREE.IUniform>, o: THREE.ShaderMaterialParameters = {}) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { ...this.fog, uPx: this.px, uView: this.view, ...u }, depthWrite: false, transparent: true, ...o })
     this.nodeMat = mat(NODE_V, NODE_F, { uScale: { value: 1 } }, { transparent: false, depthWrite: true, alphaToCoverage: true })
     const add2 = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } as const
-    this.haloMat = mat(HALO_V, HALO_F, { uScale: { value: 8.5 }, uGlow: { value: 0.62 }, uTime: this.time }, add2)
-    this.cloudMat = mat(CLOUD_V, CLOUD_F, { uTime: this.time, uCloud: { value: 0.36 } }, { ...add2, depthTest: false })
-    this.linkMat = mat(LINK_V, LINK_F, { uInk: { value: 0.26 } }, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+    this.haloMat = mat(HALO_V, HALO_F, { uScale: { value: 6 }, uGlow: { value: 0.5 }, uTime: this.time }, add2)
+    this.cloudMat = mat(CLOUD_V, CLOUD_F, { uTime: this.time, uCloud: { value: 0.22 } }, { ...add2, depthTest: false })
+    this.linkMat = mat(LINK_V, LINK_F, { uInk: { value: 0.4 } }, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
     this.sparkMat = mat(DOT_V, DOT_F, { uColor: { value: new THREE.Color() }, uAlpha: { value: 1 } })
     this.dustMat = mat(DOT_V, DOT_F, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0.3 } })
     this.ringMat = mat(NODE_V, RING_F, { uScale: { value: 1 } }, { depthTest: false })
@@ -104,11 +104,19 @@ export class GraphScene {
   private listen(cv: HTMLCanvasElement) {
     const on = <E extends Event>(t: EventTarget, n: string, f: (e: E) => void, o?: AddEventListenerOptions) => { t.addEventListener(n, f as EventListener, o); this.off.push(() => t.removeEventListener(n, f as EventListener, o)) }
     const spot = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
-    on<PointerEvent>(cv, 'pointermove', e => { this.pointer = spot(e); this.wake() })
+    // Before the camera controls see it: pressing on a dot takes the dot, anywhere else turns the galaxy.
+    on<PointerEvent>(this.host, 'pointerdown', e => {
+      if (e.target !== cv || e.button !== 0) return
+      const i = this.pick(spot(e)); this.controls.enabled = i < 0
+      if (i >= 0) { this.drag = { i, depth: this.sd[i], moved: false }; cv.setPointerCapture(e.pointerId) }
+    }, { capture: true })
+    on<PointerEvent>(cv, 'pointermove', e => { const p = (this.pointer = spot(e)), d = this.down; if (this.drag && d && (this.drag.moved || Math.hypot(p.x - d.x, p.y - d.y) > 5)) this.pull(p); this.wake() })
+    const release = () => { if (this.drag && this.layout) { this.layout.held = -1; if (this.drag.moved) this.layout.stir(0.06) } this.drag = null; this.controls.enabled = true }
+    on(cv, 'pointercancel', () => { release(); this.down = null })
     on(cv, 'pointerenter', () => { this.inside = true; this.wake() }); on(cv, 'pointerleave', () => { this.inside = false; this.pointer = null; this.wake() })
     on<PointerEvent>(cv, 'pointerdown', e => { this.down = e.button === 0 ? spot(e) : null; this.touch(); this.fly = null })
     on<PointerEvent>(cv, 'pointerup', e => {
-      const p = spot(e), d = this.down; this.down = null
+      const p = spot(e), d = this.down; this.down = null; release()
       if (!d || Math.hypot(p.x - d.x, p.y - d.y) > 5) return
       const now = performance.now()
       if (this.last.id && now - this.last.t < 380) { const id = this.last.id; this.last = { id: '', t: 0 }; return this.ev.open(id) }
@@ -129,6 +137,13 @@ export class GraphScene {
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host)
     const io = new IntersectionObserver(e => { this.onScreen = e[e.length - 1].isIntersecting; this.wake() }); io.observe(this.host)
     this.off.push(() => ro.disconnect(), () => io.disconnect())
+  }
+  /** Moves the held dot to the pointer, at the distance from the eye it already had. */
+  private pull(p: { x: number; y: number }) {
+    const g = this.drag!, l = this.layout; if (!l || g.i >= l.count) return
+    const e = this.camera.projectionMatrixInverse, near = new THREE.Vector3((p.x / this.w) * 2 - 1, 1 - (p.y / this.h) * 2, 0.5).applyMatrix4(e)
+    near.multiplyScalar(-g.depth / near.z).applyMatrix4(this.camera.matrixWorld)
+    near.toArray(l.pos, g.i * 3); l.held = g.i; g.moved = true; l.stir(); this.auto = false; this.renderer.domElement.style.cursor = 'grabbing'
   }
   private touch() { this.auto = false; this.touched = performance.now(); this.wake() }
   private resize() {
@@ -183,7 +198,8 @@ export class GraphScene {
     if (this.layout) this.nodes.forEach((n, i) => { const p = this.layout!.pos; old.set(n.id, [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]); oldLit.set(n.id, this.lit[i]); oldBirth.set(n.id, this.birth[i]) })
     const n = g.nodes.length, first = !this.born
     this.nodes = g.nodes; this.index = new Map(g.nodes.map((x, i) => [x.id, i])); this.near = neighbours(g); this.hover = -1
-    this.pairs = g.links.flatMap(l => { const a = this.index.get(l.source), b = this.index.get(l.target); return a === undefined || b === undefined || a === b ? [] : [[a, b] as [number, number]] })
+    const once = new Set<number>()
+    this.pairs = g.links.flatMap(l => { const a = this.index.get(l.source), b = this.index.get(l.target); if (a === undefined || b === undefined || a === b) return []; const k = Math.min(a, b) * g.nodes.length + Math.max(a, b); if (once.has(k)) return []; once.add(k); return [[a, b] as [number, number]] }) // one line, also when both notes link to each other
     const kinds = groupsOf(g); this.groups = kinds.list; this.of = kinds.of; this.tones = new Map(kinds.list.map(x => [x.key, rgb(x.color)]))
     const arm = new Map(kinds.list.map((x, i) => [x.key, i]))
     this.layout = new Layout(g.nodes, g.links, old.size ? old : undefined, id => arm.get(this.of.get(id)?.key ?? '') ?? -1, kinds.list.length)
@@ -247,7 +263,7 @@ export class GraphScene {
   }
   private pick(p: { x: number; y: number }) {
     let best = -1, bs = Infinity
-    for (let i = 0; i < this.nodes.length; i++) { if (this.sd[i] <= 0) continue; const d = Math.hypot(this.sx[i] - p.x, this.sy[i] - p.y), r = Math.max(9, this.sr[i] + 4); if (d > r) continue; const s = d / r + this.sd[i] / 5000; if (s < bs) { bs = s; best = i } }
+    for (let i = 0; i < this.nodes.length; i++) { if (this.sd[i] <= 0) continue; const d = Math.hypot(this.sx[i] - p.x, this.sy[i] - p.y), r = Math.max(13, this.sr[i] + 7); if (d > r) continue; const s = d / r + this.sd[i] / 5000; if (s < bs) { bs = s; best = i } }
     return best
   }
   private get running() { return this.onScreen && !document.hidden && (document.hasFocus() || this.inside) }
@@ -264,7 +280,7 @@ export class GraphScene {
     if (Math.abs(this.inset - this.insetNow) > 0.5) { this.insetNow = this.reduced ? this.inset : this.insetNow + (this.inset - this.insetNow) * Math.min(1, dt / 130); this.project(); busy = true }
     this.controls.autoRotate = !this.reduced && !this.selected && this.hover < 0 && !this.down && t - this.touched > 6000
     if (this.controls.update(dt / 1000)) busy = true
-    const h = this.pointer && !this.down ? this.pick(this.pointer) : -1
+    const h = this.drag ? this.drag.i : this.pointer && !this.down ? this.pick(this.pointer) : -1
     if (h !== this.hover) { this.hover = h; busy = true; this.renderer.domElement.style.cursor = h < 0 ? '' : 'pointer' }
     if (this.glow(dt)) busy = true
     if (this.flow()) busy = true
@@ -334,7 +350,7 @@ export class GraphScene {
     const clear = (i: number) => Math.min(1, Math.max(0, (uFar.value - this.sd[i]) / (uFar.value - uNear.value)))
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i], me = n.id === focus || n.id === this.selected
-      if (this.sd[i] <= 0 || this.clock - this.birth[i] < 300 || (focus && !me && !near?.has(n.id)) || (!focus && this.sr[i] < 2.6)) continue
+      if (this.sd[i] <= 0 || this.clock - this.birth[i] < 300 || (focus && !me && !near?.has(n.id)) || (!focus && this.sr[i] < 1.4)) continue
       const y = this.sy[i] + this.sr[i] + 12, x = this.sx[i], w = this.widths[i]
       if (x < w / 2 || x > this.w - w / 2 || y < 8 || y > this.h - 8 || (!me && clear(i) < 0.24)) continue
       c.push({ i, x, y, w, h: 15, p: (me ? 1e6 : near?.has(n.id) ? 1e4 : 0) + this.sr[i] * (n.kind === 'note' ? 10 : 6) * (this.shown.has(n.id) ? 1.35 : 1) * (0.3 + clear(i)) })

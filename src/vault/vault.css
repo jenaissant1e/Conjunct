@@ -133,8 +133,9 @@
 .vt-flat strong, .vt-flat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-flat strong { font-weight: 550; } .vt-flat span { color: var(--text-3); } .vt-flat em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text-3); }
 
 .vt i.vt-star { flex: none; display: inline-block; width: 8px; height: 8px; margin: 0 1px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, currentColor 55%); box-shadow: 0 0 7px 1px color-mix(in oklab, currentColor 65%, transparent); } .vt i.vt-star.is-missing { background: none; box-shadow: inset 0 0 0 1.5px currentColor; } [data-theme='daylight'] .vt i.vt-star { background: currentColor; filter: saturate(1.3) brightness(.82); }
-.vt-kinds-map { position: absolute; left: 12px; top: 62px; display: flex; flex-direction: column; gap: 1px; max-height: calc(100% - 130px); overflow-y: auto; padding: 5px; border-radius: 14px; background: rgb(10 12 22 / .62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); backdrop-filter: blur(10px); z-index: 2; }
-.vt-kinds-map button { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px; border-radius: 9px; color: #dfe4f7; font-size: var(--fs-xs); transition: background var(--dur-1); } .vt-kinds-map button:hover { background: rgb(255 255 255 / .09); } .vt-kinds-map span { flex: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-kinds-map em { font-style: normal; color: #8f98b8; font-variant-numeric: tabular-nums; }
+.vt-kinds-map { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; z-index: 2; }
+.vt-kinds-map button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 11px; border-radius: 14px; color: #c3cae3; font-size: var(--fs-xs); white-space: nowrap; } .vt-kinds-map button:hover { background: rgb(255 255 255 / .09); color: #fff; }
+.vt-float .vt-filter { height: 34px; } .vt-notick { display: block; width: 14px; }
 
 /* Dialogs (rendered outside .vt) */
 .vt-new { display: flex; flex-direction: column; gap: 16px; } .vt-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

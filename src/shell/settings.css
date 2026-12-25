@@ -21,14 +21,13 @@
 .sh-settings .sh-tabs { width: 232px; } .sh-settings .sh-tabs h2 { padding: 8px 10px 4px; font-size: 11px; }
 .sh-settings .sh-tabs button:not(.is-hit) { position: relative; height: 36px; gap: 11px; padding: 0 8px; border-radius: 10px; background: none; } .sh-settings .sh-tabs button:not(.is-hit, .is-active):hover { background: color-mix(in oklab, var(--text-1) 5%, transparent); }
 .sh-tab-on { position: absolute; inset: 0; border-radius: inherit; background: color-mix(in oklab, var(--text-1) 11%, transparent); } .sh-settings .sh-tabs button > :is(em, span) { position: relative; }
-.sh-settings .sh-tabs em { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in oklab, var(--tint) 20%, var(--bg-2)); transition: transform var(--dur-2) var(--ease-out); } .sh-settings .sh-tabs em svg { color: color-mix(in oklab, var(--tint) 78%, var(--text-1)); } .sh-settings .sh-tabs button:hover em { transform: scale(1.08) rotate(-3deg); }
-.sh-settings .sh-panel { padding: 24px 28px 56px; animation: none; } .sh-settings .sh-panel h1 { margin-bottom: 2px; font-size: calc(var(--fs) + 7px); letter-spacing: -.02em; } .sh-settings .sh-lead { margin: 0 0 20px; color: var(--text-3); font-size: var(--fs-s); } .sh-settings .sh-panel h1:has(+ .sh-group), .sh-settings .sh-panel h1:has(+ .sh-lead + .sh-group) { position: static; width: auto; height: auto; margin-bottom: 2px; overflow: visible; clip-path: none; }
+.sh-settings .sh-tabs em { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in oklab, var(--tint) 20%, var(--bg-2)); transition: transform var(--dur-2) var(--ease-out); } .sh-settings .sh-tabs em svg { color: color-mix(in oklab, var(--tint) 78%, var(--text-1)); }
+.sh-settings .sh-panel { padding: 24px 28px 56px; } .sh-settings .sh-panel h1 { margin-bottom: 2px; font-size: calc(var(--fs) + 7px); letter-spacing: -.02em; } .sh-settings .sh-lead { margin: 0 0 20px; color: var(--text-3); font-size: var(--fs-s); } .sh-settings .sh-panel h1:has(+ .sh-group), .sh-settings .sh-panel h1:has(+ .sh-lead + .sh-group) { position: static; width: auto; height: auto; margin-bottom: 2px; overflow: visible; clip-path: none; }
 .sh-settings .sh-group { margin: 26px 2px 9px; font-size: var(--fs-s); color: var(--text-2); }
 .sh-settings .sh-panel .sh-set { margin: 0; padding: 14px 16px; border-top: 0; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); } .sh-settings .sh-panel .sh-set + .sh-set { margin-top: -1px; }
 .sh-settings .sh-panel :not(.sh-set) + .sh-set, .sh-settings .sh-panel .sh-set:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; } .sh-settings .sh-panel .sh-set:not(:has(+ .sh-set)) { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; margin-bottom: 14px; }
 .sh-settings .sh-panel h1 + .sh-set { padding-top: 14px; }
-/* A page arrives row by row. */
-@keyframes sh-row-in { from { opacity: 0; transform: translateY(9px); } }
-.sh-settings .sh-panel > * { animation: sh-row-in 300ms var(--ease-out) backwards; } .sh-settings .sh-panel > :nth-child(2) { animation-delay: 25ms; } .sh-settings .sh-panel > :nth-child(3) { animation-delay: 50ms; } .sh-settings .sh-panel > :nth-child(4) { animation-delay: 75ms; } .sh-settings .sh-panel > :nth-child(5) { animation-delay: 100ms; } .sh-settings .sh-panel > :nth-child(6) { animation-delay: 125ms; } .sh-settings .sh-panel > :nth-child(n + 7) { animation-delay: 150ms; }
-.sh-settings .sh-embed > * { animation: sh-row-in 300ms var(--ease-out) backwards; }
-
+/* A page fades in as one. */
+@keyframes sh-row-in { from { opacity: 0; } }
+.sh-settings .sh-panel { animation: sh-row-in 160ms var(--ease-out) backwards; }
+.sh-settings .sh-embed > * { animation: sh-row-in 160ms var(--ease-out) backwards; }

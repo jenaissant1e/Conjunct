@@ -102,6 +102,10 @@ export class Layout {
     })
     if (old && known.filter(Boolean).length > n * 0.7) this.alpha = 0.25
   }
+  /** The dot in the user's hand: the others follow it, it goes only where it is put. */
+  held = -1
+  /** Lets the dots move again, for a moment. */
+  stir(a = 0.12) { this.alpha = Math.max(this.alpha, a) }
   get settled() { return this.alpha < 0.012 }
   step() {
     const { pos, vel, weight, src, dst, count: n } = this, a = (this.alpha *= 0.977), push = 620 * a
@@ -125,6 +129,7 @@ export class Layout {
       vel[i] += dx * f * (1 - w); vel[i + 1] += dy * f * (1 - w); vel[i + 2] += dz * f * (1 - w)
       vel[j] -= dx * f * w; vel[j + 1] -= dy * f * w; vel[j + 2] -= dz * f * w
     }
+    if (this.held >= 0) vel.fill(0, this.held * 3, this.held * 3 + 3)
     for (let i = 0; i < pos.length; i++) { vel[i] = Math.max(-18, Math.min(18, vel[i] * 0.62)); pos[i] += vel[i] }
   }
   /** Radius that holds nearly every node, for framing the camera. */
@@ -136,7 +141,7 @@ export class Layout {
   }
 }
 /** Sphere radius in world units. */
-export const nodeSize = (n: GNode) => (n.kind === 'tag' ? 1.7 : n.kind === 'missing' ? 1.5 : 2.3) + Math.min(5.2, Math.sqrt(n.degree) * (n.kind === 'note' ? 0.92 : 0.45))
+export const nodeSize = (n: GNode) => (n.kind === 'tag' ? 0.8 : n.kind === 'missing' ? 0.9 : 1.25) + Math.min(1.7, Math.sqrt(n.degree) * (n.kind === 'note' ? 0.34 : 0.16))
 
 export interface Label { i: number; x: number; y: number; w: number; h: number; p: number }
 /** Picks labels by priority and drops any that would sit on top of one already placed. */

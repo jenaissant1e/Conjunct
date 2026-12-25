@@ -25,6 +25,20 @@ Use it with a project
 Switch to Code, open a folder and write what you want. Rules (AGENTS.md, CLAUDE.md, opencode.json, .opencode)
 and OpenCode agents are found by themselves, also when they are in a folder above the one you opened.
 
+New in 1.6.0
+- Friends: add people by username and see who is online and what they are up to. You decide what they see.
+- Conjunct on your phone: read replies, answer questions, write to your AIs and switch models. Settings > Phone.
+  It needs Conjunct running on this PC, and both in the same Wi-Fi.
+- AI leaderboard with live scores and prices, and a tip when another of your AIs ranks better for a task.
+- Agents board: every AI at work, everything that needs you and what is finished, on one page.
+- Plugins page: search and add tools for your AIs.
+- Replies look like they do in Claude, ChatGPT, Antigravity and OpenCode. Switch it off in Settings > Appearance.
+- Share a chat as a picture. Year in review, achievements and a New Year theme.
+- Connect GitHub with a code, or use the account that is already on this PC.
+- Venice AI can be added with your own key.
+- A few questions at the first start set up how the app looks and moves. Motion is calmer.
+- The Vault galaxy is simpler, with small dots you can drag.
+
 New in 1.5.0
 - When an AI has questions, you get cards to click (or press 1, 2, 3) instead of a wall of text.
 - AIs that start helpers of their own (Antigravity swarms, Claude and OpenCode agents) show them in the sidebar.

@@ -1,6 +1,6 @@
 [package]
 name = "conjunct"
-version = "1.5.0"
+version = "1.6.0"
 edition = "2021"
 
 [lib]
@@ -23,6 +23,7 @@ base64 = "0.22"
 regex = "1"
 # Checks that a downloaded update is exactly the published file.
 sha2 = "0.11"
+crypto_secretbox = "0.1"
 ignore = "0.4"
 notify = "8"
 portable-pty = "0.9"

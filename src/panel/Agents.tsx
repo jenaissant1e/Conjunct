@@ -30,7 +30,7 @@ export default function Agents() {
       <ul>{all.map(x => <li key={x.id}><button type="button" className={cx('pn-agent', x.id === h.id && 'is-on')} aria-pressed={x.id === h.id} onClick={() => useHelpers.setState({ shown: { session: session.id, id: x.id } })}><Dot h={x} /><span><b>{x.name}</b><small>{x.state === 'working' ? x.step || STATE.working : STATE[x.state]}</small></span></button></li>)}</ul>
       <div className="pn-agent-log" ref={box} onScroll={e => { const b = e.currentTarget; stuck.current = b.scrollHeight - b.scrollTop - b.clientHeight < 60 }}>
         <div className="pn-agent-head"><h3>{h.name}</h3>{h.task && <p>{h.task}</p>}<small>{[STATE[h.state], h.model].filter(Boolean).join(' · ')}</small></div>
-        {err ? <p className="ch-dim" role="alert">{err}</p> : !m ? <Spinner size={16} label="Loading" /> : m.parts.length ? <div className="ch-body"><AssistantBody m={m} live={h.state === 'working'} /></div> : <p className="ch-dim">It has not done anything yet.</p>}
+        {err ? <p className="ch-dim" role="alert">{err}</p> : !m ? <Spinner size={16} label="Loading" /> : m.parts.length ? <div className="ch-body"><AssistantBody m={m.modelKey ? m : { ...m, modelKey: session.modelKey }} live={h.state === 'working'} /></div> : <p className="ch-dim">It has not done anything yet.</p>}
       </div>
     </section>
   )

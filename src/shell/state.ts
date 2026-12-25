@@ -5,7 +5,7 @@ import { clampSide, readLast, SIDE_DEFAULT, writeLast } from './side'
 import { useStore, type View } from '../lib/store'
 import { isTauri } from '@tauri-apps/api/core'
 import { openUrl } from '@tauri-apps/plugin-opener'
-export type SettingsTab = 'profile' | 'connections' | 'usage' | 'appearance' | 'defaults' | 'permissions' | 'capabilities' | 'memory' | 'prompts' | 'plugins' | 'code' | 'shortcuts' | 'updates'
+export type SettingsTab = 'profile' | 'connections' | 'usage' | 'appearance' | 'defaults' | 'permissions' | 'capabilities' | 'memory' | 'prompts' | 'plugins' | 'code' | 'phone' | 'shortcuts' | 'updates'
 export const useShell = create<{ paletteMode: 'all' | 'files'; settingsOpen: boolean; settingsTab: SettingsTab; settingsFocus: { title: string } | null; sidebarWidth: number }>(() => ({ paletteMode: 'all', settingsOpen: false, settingsTab: 'profile', settingsFocus: null, sidebarWidth: SIDE_DEFAULT }))
 /** Shown at once, and kept in the settings when the hand rests. */
 let wide = 0

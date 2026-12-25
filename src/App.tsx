@@ -14,6 +14,12 @@ import { TitleBar, VIEW_NAME } from './shell/TitleBar'
 import { Toasts } from './shell/Toasts'
 import { UpdateNotice } from './shell/UpdateNotice'
 import { Christmas } from './shell/Christmas'
+import { Welcome } from './shell/Welcome'
+import { FriendsWindow } from './friends/Friends'
+import { watchFriends } from './friends/state'
+import { watchCrew } from './crew/state'
+import { watchPhone } from './phone/state'
+import { ShareChat } from './share/ShareChat'
 import { chime } from './shell/chime'
 import { SettingsWindow } from './shell/SettingsWindow'
 import { useShortcuts } from './shell/shortcuts'
@@ -30,7 +36,7 @@ const PAGES: Record<Exclude<View, 'home' | 'session'>, LazyExoticComponent<Compo
   browser: lazy(() => import('./tools/BrowserView')), extensions: lazy(() => import('./tools/ExtensionsView')), transfer: lazy(() => import('./tools/TransferView')), usage: lazy(() => import('./tools/UsageView')),
   agents: lazy(() => import('./agents/AgentsView')), presets: lazy(() => import('./presets/PresetsView')),
   automations: lazy(() => Object.values(automations)[0]?.() ?? Promise.reject(new Error('Automations are not part of this build yet.'))),
-  connections: lazy(() => import('./shell/Connections')),
+  connections: lazy(() => import('./shell/Connections')), rankings: lazy(() => import('./rankings/RankingsView')), board: lazy(() => import('./crew/BoardView')),
 }
 /** Memory overlay; the installed app does not contain it. */
 const Diagnostics = import.meta.env.DEV ? lazy(() => import('./shell/Diagnostics')) : null
@@ -61,6 +67,9 @@ export default function App() {
   const theme = useStore(s => s.settings?.theme), motion = useStore(s => s.settings?.motion), fontSize = useStore(s => s.settings?.fontSize), appearance = useStore(s => s.settings?.appearance), brand = useStore(s => s.models.find(m => m.key === s.modelKey)?.brand)
   const open = useStore(s => s.sidebarOpen), width = useShell(s => s.sidebarWidth)
   useShortcuts()
+  useEffect(watchFriends, [])
+  useEffect(watchCrew, [])
+  useEffect(watchPhone, [])
   useEffect(() => { if (theme && motion && fontSize) setLook({ theme, motion, fontSize, a: appearanceOf(useStore.getState().settings) }) }, [theme, motion, fontSize, appearance])
   useEffect(() => { if (brand) setLook({ brand }) }, [brand])
   useEffect(() => {
@@ -78,7 +87,7 @@ export default function App() {
         <TitleBar />
         <div className={cx('sh-body', !open && 'is-wide')} style={{ '--side-w': `${width}px` } as React.CSSProperties}><Sidebar /><Main /></div>
       </div>
-      <SettingsWindow /><Palette /><Christmas /><UpdateNotice /><Toasts /><UiHost />{Diagnostics && <Suspense><Diagnostics /></Suspense>}
+      <SettingsWindow /><Palette /><Christmas /><FriendsWindow /><ShareChat /><Welcome /><UpdateNotice /><Toasts /><UiHost />{Diagnostics && <Suspense><Diagnostics /></Suspense>}
     </MotionConfig>
   )
 }

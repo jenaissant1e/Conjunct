@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Bookmark, BookOpen, ChevronDown, File, FilePlus2, Flag, Folder, FolderOpen, GitFork, Columns2, Paperclip, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
+import { ArrowUp, Bookmark, BookOpen, ChevronDown, File, FilePlus2, Flag, Folder, FolderOpen, GitFork, Columns2, Paperclip, Plus, SlidersHorizontal, Square, X, MessageSquareLock } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open as pickFiles } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/api'
 import { useStore } from '../lib/store'
 import type { Attachment, Brand, Message, NoteMeta, Skill, SlashCommand } from '../lib/types'
-import { cx, IconButton, Kbd, Logo, Menu, Popover, Tooltip } from '../ui'
+import { Button, cx, IconButton, Kbd, Logo, Menu, Popover, Tooltip } from '../ui'
 import { chooseFolder } from '../code/folder'
 import { useLayer } from '../ui/layers'
+import { continueInCode } from './handover'
+import { BestTip } from '../rankings/BestTip'
 import { askFull, currentAccess, MODE_ICON, ModeList, useAccess } from './access'
 import { askGoal, CommandDialogs, cycleAccess, liveCommands, openRules, runCommand, setAccess, setGoal, useCommandDialog, useLiveCommands } from './commands'
 import { confirmFull, draftKey, keepThumb, projectFiles, rootOf, sendMessage, setDraft, useCheckpoints, useDraft, useLocal } from './local'
@@ -33,6 +35,13 @@ const base64 = (f: Blob) => new Promise<string>((ok, no) => { const r = new File
 const MAX = 20 * 1048576
 
 /* ---------- permission mode ---------- */
+/** Chats have no permission mode, because their AIs can't touch files. Says so, and offers the way to a session that can. */
+function ChatOnly() {
+  const busy = useStore(s => !!s.session && !!s.busy[s.session.id])
+  return <Popover side="top" className="ch-access" label="What the AI may do" trigger={<button type="button" className="ch-tool-btn ch-mode" aria-label="Chat only. What the AI may do" title="What the AI may do"><MessageSquareLock size={14} aria-hidden /><span>Chat only</span><ChevronDown size={12} aria-hidden /></button>}>
+    {close => <div className="ch-chatonly"><b>This AI can only talk</b><p>In a chat it can't open or change files or run commands. In Code you choose what it may do: plan only, ask first, edit files, or full access.</p><Button variant="primary" size="s" disabled={busy} onClick={() => { close(); continueInCode() }}>Continue in Code</Button>{busy && <small>Wait until this reply is finished.</small>}</div>}
+  </Popover>
+}
 function ModePicker() {
   const { access } = useAccess(), Icon = MODE_ICON[access], label = modeOf(access).label
   return <>
@@ -249,6 +258,7 @@ export function Composer({ placeholder, autoFocus = true, home }: { placeholder?
         </motion.div>
       )}</AnimatePresence>
       {(switched || blind || hint || redirect || (code && note)) && <p className="ch-notice" role="status">{hint || (redirect ? 'Denied. Say what to do instead; sending it stops the current reply.' : blind ? <>{model.name} cannot see pictures. <button type="button" className="ch-link" onClick={() => useStore.setState({ modelPickerOpen: true })}>Choose an AI that can</button></> : <>{switched && `${model!.name} will get the earlier conversation with your next message. `}{code && note}</>)}</p>}
+      <BestTip text={text} />
       <div className="ch-box" onPointerDown={e => { if (e.target === e.currentTarget) { e.preventDefault(); area.current?.focus() } }}>
         {goal && <div className="ch-goal"><Flag size={13} aria-hidden /><button type="button" onClick={askGoal} title="Change the goal"><b>Goal</b> {goal}</button><IconButton size="s" label="Remove goal" onClick={() => setGoal('')}><X size={13} /></IconButton></div>}
         {attachments.length > 0 && <div className="ch-atts">{attachments.map(a => <AttachmentView key={a.path} a={a} onRemove={() => { setDraft(key, { attachments: attachments.filter(x => x !== a) }); area.current?.focus() }} />)}</div>}
@@ -261,7 +271,7 @@ export function Composer({ placeholder, autoFocus = true, home }: { placeholder?
             { label: 'Attach files', icon: <Paperclip size={15} />, onSelect: () => void choose() }, { label: 'Compare AIs on one question', icon: <Columns2 size={15} />, onSelect: () => st().setView('compare') },
             ...(prompts?.length ? ['sep' as const, ...prompts.slice(0, 7).map(p => ({ label: p.name, icon: <Bookmark size={15} />, onSelect: () => st().draft(p.text) }))] : []),
           ]} />
-          {code && <ModePicker />}
+          {code ? <ModePicker /> : <ChatOnly />}
           <Tooltip label={tools ? 'Fewer tools' : 'More tools'}><button type="button" className={cx('ch-tool-btn ch-more', tools && 'is-open')} aria-expanded={tools} aria-label={tools ? 'Hide tools' : 'Agents, rules and more'} onClick={() => setLook({ tools: !tools })}><SlidersHorizontal size={15} aria-hidden />{!tools && set && <i aria-hidden />}</button></Tooltip>
           {tools && <span className="ch-tools-in">
           <PersonaPicker />

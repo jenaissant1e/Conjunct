@@ -22,7 +22,7 @@ export function Row({ m, onRetry }: { m: Message; onRetry?: () => void }) {
     <article className="ch-msg is-assistant" aria-label={m.modelName ?? 'AI'}>
       <header className="ch-who">{m.brand && <LogoTile brand={m.brand} size={22} />}<span>{m.modelName ?? 'AI'}</span></header>
       <div className="ch-body"><AssistantBody m={m} live={live} />
-        {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} />}
+        {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} modelKey={m.modelKey} />}
         {m.status === 'cancelled' && <p className="ch-dim">You stopped this reply.</p>}
         {(m.status === 'error' || m.error) && (onRetry ? <ErrorNote text={m.error || 'The AI stopped without saying why.'} onRetry={onRetry} /> : <div className="ch-error" role="alert"><p className="selectable">{m.error || 'The AI stopped without saying why.'}</p></div>)}
         {!live && <div className="ch-acts"><button type="button" className="ch-link ch-dim" onClick={() => void copyText(textOf(m))}>Copy</button>{onRetry && <button type="button" className="ch-link ch-dim" onClick={onRetry}>Try again</button>}<Facts m={m} /></div>}

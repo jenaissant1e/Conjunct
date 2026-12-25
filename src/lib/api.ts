@@ -141,6 +141,12 @@ export const api = {
   checkpointDiff: (id: string, rel: string) => call<{ oldText: string; newText: string; binary: boolean; mtime: number }>('checkpoint_diff', { id, rel }),
   /** Puts back only these files. Safety checkpoint first, returned. */
   checkpointRestoreFiles: (id: string, rels: string[]) => call<T.Checkpoint>('checkpoint_restore_files', { id, rels }),
+  phoneSet: (on: boolean, fresh = false) => call<T.PhoneLink>('phone_set', { on, fresh }), phoneLink: () => call<T.PhoneLink>('phone_link'), phoneAnswer: (id: number, answer: unknown) => call<void>('phone_answer', { id, answer }),
+  rankingsGet: (fresh = false) => call<T.Rankings>('rankings_get', { fresh }),
+  friendsGet: () => call<T.Circle>('friends_get'), friendsJoin: (handle: string, name: string, avatar: string | null) => call<T.Circle>('friends_join', { handle, name, avatar }),
+  friendsAsk: (handle: string) => call<T.Circle>('friends_ask', { handle }), friendsAccept: (id: string) => call<T.Circle>('friends_accept', { id }), friendsRemove: (id: string, block = false) => call<T.Circle>('friends_remove', { id, block }),
+  friendsStatus: (status: T.FriendStatus | null) => call<void>('friends_status', { status }), friendsLeave: () => call<void>('friends_leave'),
+  githubOnThisPc: () => call<(T.GithubProfile & { avatar: string | null }) | null>('github_on_this_pc'),
   githubCanSignIn: () => call<boolean>('github_can_sign_in'), githubSignIn: () => call<{ userCode: string; url: string }>('github_sign_in'), githubSignInStop: () => call<void>('github_sign_in_stop'), githubSignInWait: () => call<T.GithubProfile & { avatar: string | null }>('github_sign_in_wait'),
   githubFind: (name: string) => call<T.GithubProfile & { avatar: string | null }>('github_find', { name }),
   profileVideoSave: async (path: string, video: Blob) => {
@@ -252,6 +258,7 @@ export const api = {
 export const events = {
   preview: (cb: (e: { sessionId: string; target: string }) => void) => on('vc:preview', cb),
   update: (cb: (e: { progress: number }) => void) => on('vc:update', cb),
+  phone: (cb: (e: { id: number; q: unknown }) => void) => on('vc:phone', cb),
   turn: (cb: (e: T.TurnEvent) => void) => on('vc:turn', cb),
   queue: (cb: (e: Events['vc:queue']) => void) => onCore('vc:queue', cb),
   presets: (cb: (e: Events['vc:presets']) => void) => onCore('vc:presets', cb),

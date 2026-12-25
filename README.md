@@ -26,12 +26,30 @@
 | **Agents** | Give an AI a role and instructions, then use it in any chat. |
 | **Automations** | Run prompts on a schedule, at launch or when files change. |
 | **Eye** | A built-in browser. Pages an AI makes open here, beside the chat. Ask about one page or compare several tabs, and save pages to the Vault. An AI can control it only after you turn that on, and each chat asks first. |
+| **Friends** | Add people by username and see who is online and what they are building. You choose what they see. |
+| **Phone companion** | Read replies, answer questions, write to your AIs and switch models from your phone, while Conjunct runs on your PC in the same Wi-Fi. |
+| **AI leaderboard** | Live scores for reasoning, coding, images and video with prices, and a tip when another of your AIs ranks better for a task. |
+| **Agents board** | Every chat that is working, needs you or is finished, on one page. |
+| **Plugins** | Search and add tools for your AIs. |
+| **Familiar replies** | Answers look the way they do in Claude, ChatGPT, Antigravity and OpenCode, or all the same if you prefer. |
+| **Share a chat** | Turn a conversation into a picture, with a warning when it seems to hold a key or an address. |
+| **Year in review** | Your year with AIs and achievements, on your profile. |
 | **Profile** | Your token activity, streaks and most used AIs, plus your GitHub account. Share it as a card with your own picture, GIF, video or music behind it. |
 | **Transfer** | Bring conversations in from OpenCode, Antigravity and Claude, and export them again. |
 
 ![The start screen in Conjunct](docs/images/home.jpg)
 
+<p align="center">
+<img src="docs/images/phone-chats.jpg" width="250" alt="The list of chats on a phone">
+<img src="docs/images/phone-chat.jpg" width="250" alt="Answering an AI's question on a phone">
+<img src="docs/images/phone-models.jpg" width="250" alt="Choosing an AI and its thinking level on a phone">
+</p>
+
 ![Notes in the Vault as a galaxy of coloured stars](docs/images/galaxy.jpg)
+
+![The AI leaderboard](docs/images/leaderboard.jpg)
+
+![The friends window](docs/images/friends.jpg)
 
 ![Asking about several open tabs in the built-in browser](docs/images/browser.jpg)
 
@@ -48,6 +66,9 @@
 - API keys are kept in Windows Credential Manager.
 - The app asks GitHub now and then whether a new version is out. Nothing about you is sent.
 - If you put a GitHub account on your profile, only its public information is read.
+- Friends is optional. If you join, your username, name, picture, status and what you choose to show are stored on an online service (Supabase). Only friends you accepted see your status. Chats and files are never part of it, and you can delete your profile there at any time.
+- The phone companion is off until you turn it on. Messages between phone and PC are encrypted and stay in your home network.
+- The leaderboard loads public lists from Arena (through Hugging Face) and OpenRouter. Nothing about you is sent.
 
 ## Install and update
 

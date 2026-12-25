@@ -14,8 +14,8 @@ type Found = GithubProfile & { avatar: string | null }
 
 /** Puts a GitHub account on the profile: signed in with a short code, or found by username. */
 export function GithubDialog({ p, open, onClose }: { p: Profile; open: boolean; onClose: () => void }) {
-  const [can, setCan] = useState(false), [name, setName] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [code, setCode] = useState<{ userCode: string; url: string } | null>(null), [found, setFound] = useState<Found | null>(null), [pic, setPic] = useState(false)
-  useEffect(() => { if (!open) return; setName(''); setErr(''); setCode(null); setFound(null); setBusy(false); setPic(!p.avatar); void api.githubCanSignIn().then(setCan, () => setCan(false)); return () => { void api.githubSignInStop() } }, [open])
+  const [can, setCan] = useState(false), [here, setHere] = useState<Found | null>(null), [name, setName] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [code, setCode] = useState<{ userCode: string; url: string } | null>(null), [found, setFound] = useState<Found | null>(null), [pic, setPic] = useState(false)
+  useEffect(() => { if (!open) return; setName(''); setErr(''); setCode(null); setFound(null); setBusy(false); setPic(!p.avatar); setHere(null); let live = true; void api.githubCanSignIn().then(setCan, () => setCan(false)); void api.githubOnThisPc().then(x => { if (live) setHere(x) }, () => {}); return () => { live = false; void api.githubSignInStop() } }, [open])
   const run = async (f: () => Promise<void>) => { setBusy(true); setErr(''); try { await f() } catch (e) { setErr(e instanceof Error ? e.message : String(e)); setCode(null) } finally { setBusy(false) } }
   const signIn = () => run(async () => { const c = await api.githubSignIn(); setCode(c); setFound(await api.githubSignInWait()); setCode(null) })
   const find = () => name.trim() && run(async () => setFound(await api.githubFind(name)))
@@ -32,7 +32,9 @@ export function GithubDialog({ p, open, onClose }: { p: Profile; open: boolean; 
         <Button variant="primary" icon={<ExternalLink size={14} />} onClick={() => { copy(); openLink(code.url, true) }}>Copy and open GitHub</Button>
         <p className="sh-muted"><Spinner size={12} /> Waiting for you to finish on GitHub</p>
       </div> : <form className="pf-form" onSubmit={e => { e.preventDefault(); void find() }}>
-        {can && <><Button variant="primary" loading={busy && !name} icon={<GithubMark size={15} />} onClick={() => void signIn()}>Sign in with a code</Button><div className="pf-or">or</div></>}
+        {here && <button type="button" className="pf-here" onClick={() => setFound(here)}>{here.avatar ? <img src={here.avatar} alt="" width={36} height={36} /> : <GithubMark size={30} />}<span><b>{here.login}</b><small>Signed in on this PC</small></span><em>Connect</em></button>}
+        {can && <><Button variant={here ? undefined : 'primary'} loading={busy && !name} icon={<GithubMark size={15} />} onClick={() => void signIn()}>{here ? 'Another account, with a code' : 'Sign in with a code'}</Button></>}
+        {(can || here) && <div className="pf-or">or</div>}
         <div className="pf-find"><TextField label="GitHub username" value={name} placeholder="octocat" spellCheck={false} onChange={e => setName(e.target.value)} /><Button type="submit" loading={busy && !!name} disabled={!name.trim()} icon={<Search size={14} />}>Find</Button></div>
         <p className="sh-muted">Only public information is read. Conjunct never sees your GitHub password.</p>
       </form>}

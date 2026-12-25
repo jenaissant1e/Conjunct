@@ -1,6 +1,6 @@
 import '../../tools/tools.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BadgeCheck, ImagePlus, Pencil, Share, X } from 'lucide-react'
+import { ArrowRight, BadgeCheck, ImagePlus, Pencil, Share, X } from 'lucide-react'
 import { api, events } from '../../lib/api'
 import { useStore } from '../../lib/store'
 import type { Profile as P, Settings, UsageStats } from '../../lib/types'
@@ -14,6 +14,8 @@ import { change } from './common'
 import { openLink } from '../../chat/local'
 import { GithubDialog, GithubMark } from './Github'
 import { ShareCard } from './ShareCard'
+import { Badges, YearReview } from '../../year/YearReview'
+import { yearIn, yearOf } from '../../year/logic'
 import './profile.css'
 
 const EVER = 3650
@@ -42,7 +44,7 @@ function EditProfile({ p, open, onClose }: { p: P; open: boolean; onClose: () =>
 }
 
 export function Profile({ s }: { s: Settings }) {
-  const p = s.profile, models = useStore(x => x.models), [u, setU] = useState<UsageStats | null>(null), [err, setErr] = useState(''), [mode, setMode] = useState<'daily' | 'weekly' | 'total'>('daily'), [edit, setEdit] = useState(false), [card, setCard] = useState(false), [hub, setHub] = useState(false)
+  const p = s.profile, models = useStore(x => x.models), [u, setU] = useState<UsageStats | null>(null), [err, setErr] = useState(''), [mode, setMode] = useState<'daily' | 'weekly' | 'total'>('daily'), [edit, setEdit] = useState(false), [card, setCard] = useState(false), [hub, setHub] = useState(false), [year, setYear] = useState(false)
   const load = useCallback(() => { api.usageStats(EVER).then(x => { setU(x); setErr('') }, e => setErr(String(e))) }, [])
   useEffect(() => { load(); let t = 0; const off = events.usage(() => { clearTimeout(t); t = window.setTimeout(load, 400) }); return () => { clearTimeout(t); void off.then(f => f()) } }, [load])
   const named = p.name.trim() && p.name !== 'You', peak = u && peakDay(u.days), top = u?.byModel.filter(m => m.total > 0).slice(0, 3) ?? []
@@ -59,6 +61,7 @@ export function Profile({ s }: { s: Settings }) {
       </header>
       {err ? <div className="sh-blank" role="alert"><p>{err}</p><Button onClick={load}>Try again</Button></div> : !u ? <div className="pf-wait"><Spinner size={18} label="Counting" /></div> : <>
         <dl className="pf-facts" data-set="Your numbers">{facts.map(([k, v, more]) => <div key={k} title={more}><dd>{v}</dd><dt>{k}</dt></div>)}</dl>
+        {yearIn(u, yearOf()) && <button type="button" className="yr-open" onClick={() => setYear(true)}><span><b>Your {yearOf()} in review</b><small>Your favourite AI, your biggest day and more</small></span><ArrowRight size={18} /></button>}
         <section data-set="Token activity">
           <div className="pf-sec"><h3>Token activity</h3><Segmented label="Token activity" value={mode} onChange={setMode} options={[{ value: 'daily', label: 'Daily' }, { value: 'weekly', label: 'Weekly' }, { value: 'total', label: 'Cumulative' }]} /></div>
           <div className="pf-chart">{mode === 'daily' ? <Activity days={u.days} today={isoDay(new Date())} nameOf={nameOf} /> : <Bars list={mode === 'weekly' ? weekly(u.days) : cumulative(u.days)} />}</div>
@@ -67,9 +70,11 @@ export function Profile({ s }: { s: Settings }) {
           <div className="pf-sec"><h3>Most used AIs</h3><Button size="s" variant="ghost" onClick={() => openSettings('usage')}>All usage</Button></div>
           <ul className="pf-top">{top.map(m => <li key={m.modelKey}><Logo brand={m.brand} size={18} /><span>{m.name}</span><small>{short(m.total)} tokens</small><b>{Math.round(m.total / u.total.total * 100)}%</b></li>)}</ul>
         </section>}
+        <Badges u={u} />
       </>}
       <EditProfile p={p} open={edit} onClose={() => setEdit(false)} />
       {u && <ShareCard p={p} u={u} open={card} onClose={() => setCard(false)} onGithub={() => { setCard(false); setHub(true) }} />}
+      {u && <YearReview u={u} open={year} onClose={() => setYear(false)} />}
       <GithubDialog p={p} open={hub} onClose={() => setHub(false)} />
     </div>
   )

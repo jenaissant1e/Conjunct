@@ -5,7 +5,7 @@ import { create } from 'zustand'
 import { api, events } from './api'
 import type * as T from './types'
 import { addTab, dropTab, inChat } from '../code/tabs'
-export type View = 'home' | 'session' | 'vault' | 'connections' | 'compare' | 'usage' | 'transfer' | 'artifacts' | 'browser' | 'extensions' | 'automations' | 'agents' | 'presets'
+export type View = 'home' | 'session' | 'vault' | 'connections' | 'compare' | 'usage' | 'transfer' | 'artifacts' | 'browser' | 'extensions' | 'automations' | 'agents' | 'presets' | 'rankings' | 'board'
 export type CodePanel = 'files' | 'search' | 'changes' | 'tasks' | null
 interface S {
   ready: boolean; space: T.Space; view: View

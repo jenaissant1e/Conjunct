@@ -5,22 +5,26 @@ import { useStore } from '../../lib/store'
 import type { Settings as S } from '../../lib/types'
 import { Button, confirm, cx, Logo, Segmented, Select, Switch } from '../../ui'
 import { accentFor, appearanceOf, DEFAULT_APPEARANCE, dimFor, onLook, shrinkPicture, themeOf } from '../theme'
-import { setLook, setWork, useChristmas, useLook, useWork, type Work } from '../../chat/work'
+import { setLook, setWork, useLook, useWork, type Work } from '../../chat/work'
 import { change, changeSoon, Field, setAppearance } from './common'
 
-const THEMES: { id: S['theme']; name: string; note: string }[] = [{ id: 'midnight', name: 'Midnight', note: 'Near black' }, { id: 'graphite', name: 'Graphite', note: 'Softer grey' }, { id: 'daylight', name: 'Daylight', note: 'Light' }]
+export const THEMES: { id: S['theme']; name: string; note: string }[] = [{ id: 'midnight', name: 'Midnight', note: 'Near black' }, { id: 'graphite', name: 'Graphite', note: 'Softer grey' }, { id: 'daylight', name: 'Daylight', note: 'Light' }]
 const PRESETS: [string, string][] = [['#5b8dff', 'Blue'], ['#2fb8a6', 'Teal'], ['#4fbf67', 'Green'], ['#e0b040', 'Yellow'], ['#ef8a4c', 'Orange'], ['#ef5d6f', 'Red'], ['#e07ab0', 'Pink'], ['#c2c6cc', 'Silver']]
 
 function Festive() {
-  return <Field title="Christmas theme" note="The festive logo, lights along the top and snow on the start screen. By itself it is on from December 1 to January 6."><Switch label="Christmas theme" checked={useChristmas()} onChange={christmas => setLook({ christmas })} /></Field>
+  return <Field title="Seasonal theme" note="Christmas has the festive logo, lights and snow, New Year has golden lights and fireworks. Automatic switches with the calendar."><Segmented label="Seasonal theme" value={useLook(s => s.season)} onChange={season => setLook({ season })} options={[{ value: 'auto', label: 'Automatic' }, { value: 'off', label: 'Off' }, { value: 'christmas', label: 'Christmas' }, { value: 'newyear', label: 'New Year' }]} /></Field>
+}
+function Suggest() {
+  return <Field title="Suggest the best AI" note="Says when another AI you have ranks clearly better for what you are typing. Your words are only read on this PC."><Switch label="Suggest the best AI" checked={useLook(s => s.suggest)} onChange={suggest => setLook({ suggest })} /></Field>
 }
 function Bottom() {
   const on = useLook(s => s.statusBar)
   return <Field title="Bar at the bottom" note="Folder, branch, permission mode, Preview and Terminal below a code session."><Switch label="Bar at the bottom" checked={on} onChange={statusBar => setLook({ statusBar })} /></Field>
 }
 function ShowWork() {
-  const show = useWork(s => s.show)
-  return <Field title="AI activity" note="Full shows what an AI thinks, every command with its output and every change, as it happens. Short folds them into one line."><Segmented<Work> label="AI activity" value={show} onChange={setWork} options={[{ value: 'full', label: 'Full' }, { value: 'short', label: 'Short' }]} /></Field>
+  const show = useWork(s => s.show), own = useLook(s => s.own)
+  return <><Field title="Reply style" note="Replies look like each AI's own app: Claude, ChatGPT, Antigravity or OpenCode. Or all of them the Conjunct way."><Segmented label="Reply style" value={own ? 'own' : 'same'} onChange={v => setLook({ own: v === 'own' })} options={[{ value: 'own', label: 'Like its app' }, { value: 'same', label: 'Conjunct' }]} /></Field>
+    {!own && <Field title="AI activity" note="Full shows what an AI thinks, every command with its output and every change, as it happens. Short folds them into one line."><Segmented<Work> label="AI activity" value={show} onChange={setWork} options={[{ value: 'full', label: 'Full' }, { value: 'short', label: 'Short' }]} /></Field>}</>
 }
 
 function Preview() {
@@ -69,6 +73,7 @@ export function Appearance({ s }: { s: S }) {
       <Field title="Code size"><Slider label="Code size" min={11} max={20} value={a.codeFontSize} unit="px" onChange={codeFontSize => setAppearance({ codeFontSize }, true)} /></Field>
       <Festive />
       <ShowWork />
+      <Suggest />
       <Bottom />
       <Field title="Chat width"><Segmented label="Chat width" value={a.chatWidth} onChange={chatWidth => void setAppearance({ chatWidth })} options={[{ value: 'narrow', label: 'Narrow' }, { value: 'normal', label: 'Normal' }, { value: 'wide', label: 'Wide' }]} /></Field>
       <Field title="Corners"><Segmented label="Corners" value={a.corners} onChange={corners => void setAppearance({ corners })} options={[{ value: 'sharp', label: 'Sharp' }, { value: 'soft', label: 'Soft' }, { value: 'round', label: 'Round' }]} /></Field>

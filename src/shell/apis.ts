@@ -7,6 +7,7 @@ export const PRESETS: Preset[] = [
   { name: 'Anthropic', text: 'Claude models', brand: 'claude', kind: 'anthropic', url: 'https://api.anthropic.com/v1', keys: 'https://platform.claude.com/settings/keys' },
   { name: 'Google AI Studio', text: 'Gemini models', brand: 'gemini', kind: 'google', url: 'https://generativelanguage.googleapis.com/v1beta', keys: 'https://aistudio.google.com/apikey' },
   { name: 'OpenRouter', text: 'Hundreds of models, one key', brand: 'api', kind: 'openai', url: 'https://openrouter.ai/api/v1', keys: 'https://openrouter.ai/settings/keys' },
+  { name: 'Venice AI', text: 'Private and open models, one key', brand: 'api', kind: 'openai', url: 'https://api.venice.ai/api/v1', keys: 'https://venice.ai/settings/api' },
   { name: 'Groq', text: 'Very fast open models', brand: 'api', kind: 'openai', url: 'https://api.groq.com/openai/v1', keys: 'https://console.groq.com/keys' },
   { name: 'DeepSeek', text: 'DeepSeek models', brand: 'deepseek', kind: 'openai', url: 'https://api.deepseek.com/v1', keys: 'https://platform.deepseek.com/api_keys' },
   { name: 'xAI', text: 'Grok models', brand: 'grok', kind: 'openai', url: 'https://api.x.ai/v1', keys: 'https://console.x.ai' },

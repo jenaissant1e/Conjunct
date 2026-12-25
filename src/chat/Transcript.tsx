@@ -100,7 +100,7 @@ export function Transcript({ session }: { session: Session }) {
             <div key={m.id} className="ch-turn-row" data-id={m.id}>{m.compacted ? <Compacted m={m} last={i === shown.length - 1} busy={busy} />
               : <MessageView m={m} index={i} last={i === shown.length - 1} busy={busy} artifacts={artifacts} checkpoint={cps.get(m.id)?.cp} laterChanges={!!cps.get(m.id)?.later} onUndone={reload} />}</div>
           ) })}
-          {waiting && <Waiting since={shown[shown.length - 1]?.createdAt ?? Date.now()} brand={brand} />}
+          {waiting && <Waiting since={shown[shown.length - 1]?.createdAt ?? Date.now()} brand={brand} modelKey={session.modelKey} />}
           <Compacting session={session} />
           {!busy && !pending && <Reverted session={session} />}
           {planned && <PlanOffer key={end.id} />}

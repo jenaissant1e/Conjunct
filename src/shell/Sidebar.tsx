@@ -1,7 +1,10 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { save } from '@tauri-apps/plugin-dialog'
-import { Archive, ArchiveRestore, ArrowLeft, ArrowLeftRight, Blocks, BookOpen, CalendarClock, Check, ChevronRight, Drama, ChartNoAxesColumn, Code2, Download, Ellipsis, Eye, LibraryBig, MessageCircle, Pencil, Pin, PinOff, Plug, Plus, Search, Settings2, Shapes, Trash2, X, type LucideIcon } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ArrowLeftRight, Blocks, BookOpen, CalendarClock, Check, ChevronRight, Drama, ChartNoAxesColumn, Code2, Download, Ellipsis, Eye, LibraryBig, MessageCircle, Pencil, Pin, PinOff, Plug, Plus, Search, Settings2, Shapes, Trash2, X, type LucideIcon, ImageDown, SquareKanban, Trophy, Users } from 'lucide-react'
+import { shareChat } from '../share/ShareChat'
+import { FriendsList } from '../friends/Friends'
+import { openFriends } from '../friends/state'
 import { api } from '../lib/api'
 import { useStore, type View } from '../lib/store'
 import type { SessionMeta } from '../lib/types'
@@ -16,8 +19,8 @@ import { ago, openSettings, setSidebarWidth, useShell } from './state'
 import { isReduced } from './theme'
 
 export const NAV: { view: View; label: string; icon: LucideIcon }[] = [
-  { view: 'vault', label: 'Vault', icon: BookOpen }, { view: 'artifacts', label: 'Artifacts', icon: Shapes }, { view: 'browser', label: 'Eye', icon: Eye }, { view: 'extensions', label: 'Extensions', icon: Blocks },
-  { view: 'agents', label: 'Agents', icon: Drama }, { view: 'automations', label: 'Automations', icon: CalendarClock }, { view: 'usage', label: 'Usage', icon: ChartNoAxesColumn }, { view: 'transfer', label: 'Transfer', icon: ArrowLeftRight }, { view: 'connections', label: 'Connections', icon: Plug },
+  { view: 'vault', label: 'Vault', icon: BookOpen }, { view: 'artifacts', label: 'Artifacts', icon: Shapes }, { view: 'browser', label: 'Eye', icon: Eye }, { view: 'extensions', label: 'Plugins', icon: Blocks },
+  { view: 'board', label: 'Agents board', icon: SquareKanban }, { view: 'rankings', label: 'AI leaderboard', icon: Trophy }, { view: 'agents', label: 'Agents', icon: Drama }, { view: 'automations', label: 'Automations', icon: CalendarClock }, { view: 'usage', label: 'Usage', icon: ChartNoAxesColumn }, { view: 'transfer', label: 'Transfer', icon: ArrowLeftRight }, { view: 'connections', label: 'Connections', icon: Plug },
 ]
 const st = () => useStore.getState()
 
@@ -37,6 +40,7 @@ const menuFor = (s: SessionMeta, rename: () => void): MenuItem[] => [
   { label: 'Rename', icon: <Pencil size={15} />, shortcut: 'F2', onSelect: rename },
   { label: s.pinned ? 'Unpin' : 'Pin to top', icon: s.pinned ? <PinOff size={15} /> : <Pin size={15} />, onSelect: () => void st().patchSession(s.id, { pinned: !s.pinned }) },
   { label: s.archived ? 'Move out of the archive' : 'Archive', icon: s.archived ? <ArchiveRestore size={15} /> : <Archive size={15} />, onSelect: () => void st().patchSession(s.id, { archived: !s.archived }) },
+  { label: 'Share as a picture', icon: <ImageDown size={15} />, onSelect: () => void shareChat(s.id) },
   { label: 'Export', icon: <Download size={15} />, onSelect: () => void exportSession(s) }, 'sep',
   { label: 'Delete', icon: <Trash2 size={15} />, shortcut: 'Del', danger: true, onSelect: () => void removeSession(s) },
 ]
@@ -204,7 +208,7 @@ export function Sidebar() {
         <div className="sh-search"><Search size={14} /><input aria-label="Search sessions" placeholder="Search sessions" value={query} spellCheck={false} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery('') } }} />{query && <IconButton label="Clear" size="s" onClick={() => setQuery('')}><X size={13} /></IconButton>}</div>
       </div>
       <Sessions query={dq} archived={archived} setArchived={setArchived} />
-      <div className="sh-low"><Library /><Context /><Nav /></div><Me />
+      <div className="sh-low"><Section name="Friends" extra={<IconButton label="Open friends" size="s" onClick={() => openFriends()}><Users size={14} /></IconButton>}><FriendsList /></Section><Library /><Context /><Nav /></div><Me />
       <div className="sh-grip" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize, double-click to reset" aria-valuenow={width} aria-valuemin={SIDE_MIN} aria-valuemax={SIDE_MAX} tabIndex={0} onPointerDown={drag} onDoubleClick={() => setSidebarWidth(SIDE_DEFAULT)} onKeyDown={e => { const d = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0; if (d) { e.preventDefault(); setSidebarWidth(width + d) } }} />
     </aside>
   )

@@ -3,11 +3,13 @@ import { Check, ChevronDown, ListChecks } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { cx, Spinner } from '../ui'
 import { todosIn } from './logic/steps'
+import { useFlavor } from './Native'
 
 /** The AI's own to-do list, above the message box while it works through it. */
 export function TodoStrip() {
   const last = useStore(s => s.session?.messages[s.session.messages.length - 1]), busy = useStore(s => !!(s.session && s.busy[s.session.id])), list = useMemo(() => todosIn(last), [last]), [open, setOpen] = useState(true)
-  if (!list) return null
+  const flavor = useFlavor(last?.modelKey)
+  if (!list || flavor === 'claude' || flavor === 'codex') return null   // those show it inside the reply
   const done = list.filter(t => t.state === 'completed').length, now = list.find(t => t.state === 'in_progress')
   if (!busy && done === list.length) return null                // finished: the reply says the rest
   return (

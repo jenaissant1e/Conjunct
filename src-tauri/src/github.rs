@@ -1,7 +1,7 @@
 //! The GitHub account on the user's profile, by username or by signing in on github.com with a short code.
 //! Only public facts are read. Signing in asks for no rights at all, and the key it gives is used once and never stored.
 use crate::store::GithubProfile;
-use crate::workspace::blocking;
+use crate::workspace::{blocking, no_window};
 use base64::Engine;
 use serde::Serialize;
 use serde_json::Value;
@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// The app's public id at GitHub (an OAuth app with "device flow" switched on). Not a secret. Empty: signing in is not offered.
-const CLIENT_ID: &str = "";
+const CLIENT_ID: &str = "Ov23liuZP2fflvrKVWp3";
 
 const PICTURES: &str = "https://avatars.githubusercontent.com/";
 
@@ -101,6 +101,21 @@ fn step(v: &Value) -> Step {
 fn ask(url: &str, form: &[(&str, &str)]) -> Result<Value, String> {
     let mut r = ureq::post(url).header("User-Agent", "Conjunct").header("Accept", "application/json").config().timeout_global(Some(Duration::from_secs(20))).http_status_as_error(false).build().send_form(form.iter().copied()).map_err(|_| "Couldn't reach GitHub. Check your internet connection and try again.")?;
     r.body_mut().read_json().map_err(|_| "GitHub gave an unreadable answer. Try again later.".into())
+}
+
+/// The account GitHub's own program (gh) is signed in to on this PC, if there is one. It does the asking; this app never sees its key.
+#[tauri::command]
+pub async fn github_on_this_pc() -> Result<Option<Found>, String> {
+    blocking(|| {
+        let usual = std::env::var_os("ProgramFiles").map(|p| std::path::PathBuf::from(p).join("GitHub CLI").join("gh.exe")).filter(|p| p.is_file());
+        let mut c = std::process::Command::new(usual.unwrap_or_else(|| "gh.exe".into()));
+        no_window(&mut c);
+        let Ok(o) = c.args(["api", "user"]).env("GH_PROMPT_DISABLED", "1").env("GH_NO_UPDATE_NOTIFIER", "1").stdin(std::process::Stdio::null()).output() else { return Ok(None) };
+        if !o.status.success() { return Ok(None); }
+        let v: Value = serde_json::from_slice(&o.stdout).unwrap_or_default();
+        Ok(read(&v).map(|p| Found { profile: GithubProfile { verified: true, ..p }, avatar: v["avatar_url"].as_str().and_then(picture) }))
+    })
+    .await
 }
 
 /// Whether this copy of the app can sign in at GitHub.

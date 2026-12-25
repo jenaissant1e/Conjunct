@@ -13,7 +13,7 @@ import { actions } from './shortcuts'
 import { isWork, openPalette, openSettings, useShell } from './state'
 import './title.css'
 
-export const VIEW_NAME: Partial<Record<View, string>> = { agents: 'Agents', presets: 'Prompt library', vault: 'Vault', connections: 'Connections', compare: 'Compare', usage: 'Usage', transfer: 'Transfer', artifacts: 'Artifacts', browser: 'Eye', extensions: 'Extensions', automations: 'Automations' }
+export const VIEW_NAME: Partial<Record<View, string>> = { agents: 'Agents', presets: 'Prompt library', vault: 'Vault', connections: 'Connections', compare: 'Compare', usage: 'Usage', transfer: 'Transfer', artifacts: 'Artifacts', browser: 'Eye', extensions: 'Plugins', automations: 'Automations', rankings: 'AI leaderboard', board: 'Agents board' }
 const win = () => (isTauri() ? getCurrentWindow() : null)
 const act = (fn: 'minimize' | 'toggleMaximize' | 'close') => void useStore.getState().guard(async () => { await win()?.[fn]() })
 

@@ -1,4 +1,4 @@
-import { useChristmas } from '../chat/work'
+import { useSeason } from '../chat/work'
 
 /** The Conjunct prompt without its tile, in the colour of the text around it. Same drawing as public/icon.svg. */
 export const Mark = ({ size = 20, className }: { size?: number; className?: string }) => (
@@ -6,5 +6,5 @@ export const Mark = ({ size = 20, className }: { size?: number; className?: stri
 )
 /** The whole logo, dressed for Christmas while that theme is on. */
 export function AppIcon({ size = 40, className }: { size?: number; className?: string }) {
-  return <img className={className} src={useChristmas() ? '/icon-christmas.svg' : '/icon-plain.svg'} width={size} height={size} alt="" draggable={false} />
+  return <img className={className} src={useSeason() === 'christmas' ? '/icon-christmas.svg' : '/icon-plain.svg'} width={size} height={size} alt="" draggable={false} />
 }

@@ -1,17 +1,19 @@
 import './tools.css'
-import { Blocks, BookText, CircleAlert, CircleCheck, ClipboardPaste, Eye, EyeOff, FolderPlus, MoreHorizontal, PencilLine, Plug, Plus, Server, ShieldAlert, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Blocks, BookText, CircleAlert, CircleCheck, ClipboardPaste, Eye, EyeOff, FolderPlus, MoreHorizontal, PencilLine, Plug, Plus, Search, Server, ShieldAlert, Trash2, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api } from '../lib/api'
 import { useStore } from '../lib/store'
 import type { McpServer, McpTest, Plugin, Skill } from '../lib/types'
 import { Button, confirm, Dialog, Empty, IconButton, Menu, Segmented, Spinner, Switch, TextArea, TextField } from '../ui'
 import { blankServer, buildSkill, joinArgs, parseMcpJson, parseSkill, same, serverProblem, SKILL_BODY, type SkillDoc, slug, splitArgs } from './ext'
+import { Explore } from './Explore'
 import { pickFolder } from './pick'
 import { plural } from './usage'
 const Editor = lazy(() => import('../vault/Editor'))
 
-type Tab = 'skills' | 'plugins' | 'mcp'
-let lastTab: Tab = 'skills'
+type Tab = 'all' | 'connectors' | 'skills' | 'folders' | 'servers'
+type Start = 'new' | 'paste' | undefined
+let lastTab: Tab = 'all'
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e))
 function useList<X>(get: () => Promise<X[]>, deps: unknown[] = []) {
   const [list, setList] = useState<X[] | null>(null), [error, setError] = useState('')
@@ -21,11 +23,17 @@ function useList<X>(get: () => Promise<X[]>, deps: unknown[] = []) {
 }
 
 export default function ExtensionsView() {
-  const [tab, setTab] = useState<Tab>(lastTab)
+  const [tab, set] = useState<Tab>(lastTab), [start, setStart] = useState<Start>(), [q, setQ] = useState('')
+  const go = (t: Tab, s?: Start) => { lastTab = t; setStart(s); setQ(''); set(t) }, main = tab === 'all' || tab === 'connectors'
   return (
     <div className="tl"><div className="tl-page">
-      <header className="tl-head"><div><h1>Extensions</h1><p>Teach your AIs new things and connect them to other programs.</p></div><Segmented label="Kind" value={tab} onChange={t => { lastTab = t; setTab(t) }} options={[{ value: 'skills', label: 'Skills', icon: <BookText size={13} /> }, { value: 'plugins', label: 'Plugins', icon: <Blocks size={13} /> }, { value: 'mcp', label: 'MCP servers', icon: <Server size={13} /> }]} /></header>
-      {tab === 'skills' ? <Skills /> : tab === 'plugins' ? <Plugins /> : <Servers />}
+      <header className="tl-head"><div><h1>Plugins</h1><p>Connect your AIs to other services and teach them new things.</p></div></header>
+      <div className="ex-bar">
+        {main ? <TextField aria-label="Search plugins" placeholder="Search" icon={<Search size={15} />} value={q} onChange={e => setQ(e.target.value)} /> : tab === 'skills' ? <span className="tl-grow" /> : <><Button size="s" variant="ghost" icon={<ArrowLeft size={14} />} onClick={() => go('all')}>All plugins</Button><span className="tl-grow" /></>}
+        <Segmented label="Kind" value={tab === 'servers' || tab === 'folders' ? 'connectors' : tab} onChange={t => go(t)} options={[{ value: 'all', label: 'All' }, { value: 'connectors', label: 'Connectors' }, { value: 'skills', label: 'Skills' }]} />
+        <Menu label="Add" align="end" trigger={<Button variant="primary" icon={<Plus size={15} />}>Add</Button>} items={[{ label: 'New skill', icon: <BookText size={15} />, onSelect: () => go('skills', 'new') }, { label: 'MCP server', icon: <Server size={15} />, onSelect: () => go('servers', 'new') }, { label: 'Paste a setup', icon: <ClipboardPaste size={15} />, onSelect: () => go('servers', 'paste') }, { label: 'Plugin folder', icon: <FolderPlus size={15} />, onSelect: () => go('folders') }]} />
+      </div>
+      {main ? <Explore key={tab} q={q} only={tab} onTab={t => go(t)} /> : tab === 'skills' ? <Skills start={start} /> : tab === 'folders' ? <Plugins /> : <Servers start={start} />}
     </div></div>
   )
 }
@@ -34,8 +42,8 @@ const State = ({ error, load, what }: { error: string; load(): void; what: strin
 /* ---------- Skills ---------- */
 const SOURCES: { id: Skill['source']; title: string; note: string }[] = [{ id: 'yours', title: 'Yours', note: '' }, { id: 'project', title: 'From this project', note: 'Stored in the project folder' }, { id: 'plugin', title: 'From plugins', note: '' }, { id: 'claude', title: 'From Claude', note: 'Built in or installed there' }, { id: 'antigravity', title: 'From Antigravity', note: 'Built in or installed there' }, { id: 'opencode', title: 'From OpenCode', note: 'Installed there' }]
 const isApp = (s: Skill['source']) => s === 'claude' || s === 'antigravity' || s === 'opencode'
-function Skills() {
-  const project = useStore(s => s.project?.path), guard = useStore(s => s.guard), { list, setList, error, load } = useList(() => api.skillsList(project), [project]), [edit, setEdit] = useState<Skill | 'new' | null>(null)
+function Skills({ start }: { start?: Start }) {
+  const project = useStore(s => s.project?.path), guard = useStore(s => s.guard), { list, setList, error, load } = useList(() => api.skillsList(project), [project]), [edit, setEdit] = useState<Skill | 'new' | null>(start === 'new' ? 'new' : null)
   const flip = async (s: Skill, on: boolean) => { setList(l => l!.map(x => (x.id === s.id ? { ...x, enabled: on } : x))); if (!(await guard(async () => { await api.skillSetEnabled(s.id, on); return true }))) void load() }
   const flipAll = async (l: Skill[], on: boolean) => { const ids = new Set(l.map(s => s.id)); setList(x => x!.map(s => (ids.has(s.id) ? { ...s, enabled: on } : s))); if (!(await guard(async () => { for (const s of l) if (s.enabled !== on) await api.skillSetEnabled(s.id, on); return true }))) void load() }
   const remove = async (s: Skill) => { if (await confirm({ title: `Delete the skill "${s.name}"?`, body: 'Its folder is removed from this PC and your AIs stop using it.', action: 'Delete skill', danger: true }) && await guard(async () => { await api.skillDelete(s.id); return true })) void load() }
@@ -131,8 +139,8 @@ function PluginDialog({ plugin, project, onClose, onEnable }: { plugin: Plugin |
 
 /* ---------- MCP servers ---------- */
 const where = (s: McpServer) => (s.transport === 'stdio' ? [s.command, joinArgs(s.args)].filter(Boolean).join(' ') : s.url ?? '')
-function Servers() {
-  const guard = useStore(s => s.guard), { list, setList, error, load } = useList(api.mcpList), [edit, setEdit] = useState<McpServer | null>(null), [paste, setPaste] = useState(false), [tests, setTests] = useState<Record<string, McpTest | 'busy'>>({})
+function Servers({ start }: { start?: Start }) {
+  const guard = useStore(s => s.guard), { list, setList, error, load } = useList(api.mcpList), [edit, setEdit] = useState<McpServer | null>(() => (start === 'new' ? blankServer() : null)), [paste, setPaste] = useState(start === 'paste'), [tests, setTests] = useState<Record<string, McpTest | 'busy'>>({})
   const test = async (s: McpServer) => { setTests(t => ({ ...t, [s.id]: 'busy' })); let r: McpTest; try { r = await api.mcpTest(s) } catch (e) { r = { ok: false, detail: text(e), tools: [] } } setTests(t => ({ ...t, [s.id]: r })) }
   const flip = async (s: McpServer, enabled: boolean) => { setList(l => l!.map(x => (x.id === s.id ? { ...x, enabled } : x))); if (!(await guard(() => api.mcpSave({ ...s, enabled })))) void load() }
   const remove = async (s: McpServer) => { if (await confirm({ title: `Delete "${s.name}"?`, body: 'Your AIs lose its tools. The program itself stays on this PC.', action: 'Delete server', danger: true }) && await guard(async () => { await api.mcpDelete(s.id); return true })) void load() }

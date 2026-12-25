@@ -16,8 +16,11 @@ mod preview;
 mod pty;
 mod store;
 mod transfer;
+mod friends;
 mod github;
 mod helpers;
+mod phone;
+mod rankings;
 mod release;
 mod site;
 mod updater;
@@ -206,11 +209,23 @@ pub fn run() {
             helpers::helpers_list,
             helpers::helper_log,
             site::site_show,
+            friends::friends_get,
+            friends::friends_join,
+            friends::friends_ask,
+            friends::friends_accept,
+            friends::friends_remove,
+            friends::friends_status,
+            friends::friends_leave,
             github::github_find,
             github::github_can_sign_in,
+            github::github_on_this_pc,
             github::github_sign_in,
             github::github_sign_in_stop,
             github::github_sign_in_wait,
+            phone::phone_set,
+            phone::phone_link,
+            phone::phone_answer,
+            rankings::rankings_get,
             release::release_check,
             release::release_install,
             updater::app_info,

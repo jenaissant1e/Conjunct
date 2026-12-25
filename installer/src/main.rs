@@ -83,6 +83,8 @@ fn run(app: &AppHandle, desktop: bool) -> Result<(), String> {
             _ => return Err("The app file is missing or incomplete. Security software may have blocked it.".into()),
         }
         if let Some(s) = shortcut.filter(|s| !desktop && !had_shortcut && s.exists()) { let _ = fs::remove_file(s); }
+        // Windows keeps old icons; this makes the taskbar and desktop show the new one.
+        let _ = Command::new("ie4uinit.exe").arg("-show").creation_flags(NO_WINDOW).spawn();
         let _ = app.emit("progress", 1.0);
         Ok(())
     })();

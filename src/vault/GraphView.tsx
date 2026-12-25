@@ -1,9 +1,9 @@
-import { ArrowUpRight, List, Maximize2, Orbit, Plus, Search, X } from 'lucide-react'
+import { ArrowUpRight, Check, List, ListFilter, Maximize2, Orbit, Plus, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useStore } from '../lib/store'
 import type { Note, NoteMeta, VaultGraph } from '../lib/types'
-import { Button, Empty, IconButton, Segmented, Select, Spinner, TextField } from '../ui'
+import { Button, Empty, IconButton, Menu, Segmented, Spinner, TextField } from '../ui'
 import { applyFilter, type Filter, type GNode, type Group, groupsOf, MISSING_COLOR, neighbours, NO_FILTER, TAG_COLOR } from './graph'
 import { resolveLink, score } from './notes'
 import { AuthorMark, NoteBody } from './NotePane'
@@ -11,6 +11,7 @@ import { GraphScene } from './scene'
 import { useVaultUi } from './state'
 
 const motionOff = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches
+const tick = (on: boolean) => (on ? <Check size={14} /> : <span className="vt-notick" />)
 const name = (n: GNode) => (n.kind === 'tag' && !n.title.startsWith('#') ? `#${n.title}` : n.title)
 
 type Dots = Map<string, Group>
@@ -54,22 +55,20 @@ export default function GraphView({ project, notes, version, onOpen, onCreate, o
       {live ? <div className="vt-stage" ref={host} /> : <GraphList graph={shown} of={kinds.of} near={near} byId={byId} onPick={go} sel={sel} note={gl ? undefined : 'This PC can\'t draw the 3D view right now, so here are the same links as a list.'} />}
       <div className="vt-float">
         <Finder nodes={full.nodes} of={kinds.of} onPick={go} />
-        {!!folders.length && <Select label="Folder" value={f.folder || '*'} onChange={v => setF({ ...f, folder: v === '*' ? '' : v })} options={[{ value: '*', label: 'All folders' }, ...folders.map(x => ({ value: x, label: x }))]} />}
-        {!!tags.length && <Select label="Tag" value={f.tag || '*'} onChange={v => setF({ ...f, tag: v === '*' ? '' : v })} options={[{ value: '*', label: 'All tags' }, ...tags.map(t => ({ value: t.id, label: name(t), hint: `${t.degree} ${t.degree === 1 ? 'note' : 'notes'}` }))]} />}
+        <Menu label="Filter" trigger={<Button size="s" className="vt-filter" icon={<ListFilter size={14} />}>{filtered ? `${shown.nodes.length} of ${full.nodes.length}` : 'Filter'}</Button>} items={[
+          { label: `Yours (${count(n => n.kind === 'note' && n.author === 'you')})`, icon: tick(f.author !== 'ai'), onSelect: () => author('you') }, { label: `By AI (${count(n => n.kind === 'note' && n.author === 'ai')})`, icon: tick(f.author !== 'you'), onSelect: () => author('ai') },
+          { label: `Tags (${tags.length})`, icon: tick(f.tags), onSelect: () => setF({ ...f, tags: !f.tags }) }, { label: `Not written yet (${count(n => n.kind === 'missing')})`, icon: tick(f.missing), onSelect: () => setF({ ...f, missing: !f.missing }) },
+          ...(folders.length ? ['sep' as const, ...folders.slice(0, 12).map(x => ({ label: x, icon: tick(f.folder === x), onSelect: () => setF({ ...f, folder: f.folder === x ? '' : x }) }))] : []),
+          ...(tags.length ? ['sep' as const, ...tags.slice(0, 8).map(t => ({ label: name(t), icon: tick(f.tag === t.id), onSelect: () => setF({ ...f, tag: f.tag === t.id ? '' : t.id }) }))] : []),
+          ...(filtered ? ['sep' as const, { label: 'Clear filters', icon: <X size={14} />, onSelect: () => setF({ ...NO_FILTER, around: f.around, steps: f.steps }) }] : []),
+        ]} />
         {f.around && <div className="vt-around"><span>Around <b>{byId.get(f.around)?.title ?? 'note'}</b></span><Segmented label="Steps away" value={String(f.steps)} onChange={v => setF({ ...f, steps: Number(v) })} options={['1', '2', '3'].map(v => ({ value: v, label: v }))} /><IconButton label="Show the whole graph" size="s" onClick={() => { setF({ ...f, around: null }); setSel(null); requestAnimationFrame(() => scene.current?.frame()) }}><X size={14} /></IconButton></div>}
         <span className="vt-grow" />
         {live && <IconButton label="Fit everything" onClick={() => { setSel(null); scene.current?.frame() }}><Maximize2 size={15} /></IconButton>}
         {gl && <IconButton label={flat ? 'Show in 3D' : 'Show as a list'} active={flat} onClick={() => setFlat(!flat)}>{flat ? <Orbit size={16} /> : <List size={16} />}</IconButton>}
       </div>
-      {live && kinds.list.length > 1 && <div className="vt-kinds-map" role="group" aria-label="Kinds of notes">{kinds.list.map(g => <button key={g.key} type="button" onClick={() => { setSel(null); scene.current?.visit(g.key) }}><i className="vt-star" style={{ color: g.color }} /><span>{g.name}</span><em>{g.count}</em></button>)}</div>}
-      <div className="vt-legend" role="group" aria-label="Show">
-        <button type="button" aria-pressed={f.author !== 'ai'} onClick={() => author('you')}>Yours<em>{count(n => n.kind === 'note' && n.author === 'you')}</em></button>
-        <button type="button" aria-pressed={f.author !== 'you'} onClick={() => author('ai')}>By AI<em>{count(n => n.kind === 'note' && n.author === 'ai')}</em></button>
-        <button type="button" aria-pressed={f.tags} onClick={() => setF({ ...f, tags: !f.tags })}><i className="vt-star" style={{ color: TAG_COLOR }} />Tags<em>{tags.length}</em></button>
-        <button type="button" aria-pressed={f.missing} onClick={() => setF({ ...f, missing: !f.missing })}><i className="vt-star is-missing" style={{ color: MISSING_COLOR }} />Not written yet<em>{count(n => n.kind === 'missing')}</em></button>
-      </div>
+      {live && kinds.list.length > 0 && <div className="vt-kinds-map" role="group" aria-label="Kinds of notes">{kinds.list.map(g => <button key={g.key} type="button" title={`${g.count} ${g.count === 1 ? 'note' : 'notes'}. Click to fly there`} onClick={() => { setSel(null); scene.current?.visit(g.key) }}><i className="vt-star" style={{ color: g.color }} />{g.name}</button>)}</div>}
       {!shown.nodes.length && <div className="vt-over"><p>Nothing matches these filters.</p><Button size="s" onClick={() => setF(NO_FILTER)}>Clear filters</Button></div>}
-      {filtered && !!shown.nodes.length && <button type="button" className="vt-clear" onClick={() => setF({ ...NO_FILTER, around: f.around, steps: f.steps })}>{shown.nodes.length} of {full.nodes.length} shown. Clear filters</button>}
       {node && (
         <aside className="vt-peek" ref={panel} aria-label={name(node)} key={node.id}>
           <header><h2>{name(node)}</h2><IconButton label="Close preview" size="s" onClick={() => setSel(null)}><X size={15} /></IconButton></header>

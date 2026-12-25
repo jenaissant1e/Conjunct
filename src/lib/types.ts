@@ -161,6 +161,13 @@ export interface UsageStats {
 }
 /** Plan limits as reported by the AI itself; [] when it does not expose any. */
 export interface Quota { provider: ProviderId; group: string; window: '5h' | 'week' | 'month' | 'other'; label: string; usedPercent: number; resetsAt?: number }
+export interface PhoneLink { on: boolean; url: string | null; connected: boolean }
+export interface RankRow { name: string; org: string; open: boolean; score: number; votes: number }
+export interface RankModel { name: string; context: number; input: number; output: number; created: number }
+export interface Rankings { at: number; date: string; overall: RankRow[]; reasoning: RankRow[]; coding: RankRow[]; web: RankRow[]; agent: RankRow[]; image: RankRow[]; video: RankRow[]; models: RankModel[] }
+export interface Friend { id: string; handle: string; name: string; avatar: string | null; state: 'friend' | 'asked' | 'asks'; online: boolean; mood: 'online' | 'idle' | 'busy' | null; note: string | null; kind: 'chat' | 'code' | null; ai: string | null; project: string | null; since: string | null }
+export interface Circle { me: { handle: string; name: string } | null; list: Friend[] }
+export interface FriendStatus { mood: 'online' | 'idle' | 'busy'; note: string; kind: 'chat' | 'code' | null; ai: string | null; project: string | null; since: string }
 export interface GithubProfile { login: string; name: string; repos: number; followers: number; verified?: boolean }
 export interface Profile { name: string; handle?: string; avatar: string | null; github?: GithubProfile | null }  // avatar = data: URL, 256px square
 export type TransferApp = 'opencode' | 'antigravity' | 'claude'

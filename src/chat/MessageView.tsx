@@ -16,6 +16,7 @@ import { wordAt } from './logic/thinking'
 import { ChangesCard } from './ChangesCard'
 import { effortLabel } from './logic/models'
 import { Markdown } from './Markdown'
+import { Native, NativeLive, useFlavor } from './Native'
 import { money, nextAi } from './logic/limits'
 import { ModelDialog } from './ModelPicker'
 import { SecondOpinion } from './SecondOpinion'
@@ -112,20 +113,25 @@ export const MessageView = memo(function MessageView(p: MessageProps) {
 })
 const NONE: string[] = []
 
+function Notes({ notes }: { notes: { title: string; path: string }[] }) {
+  return <div className="ch-notes">{notes.map((n, j) => <button key={j} type="button" className="ch-note" onClick={() => { const st = useStore.getState(); openNote(st.space === 'code' ? st.session?.project ?? st.project?.path ?? '' : '', n.path) }}><BookOpen size={13} aria-hidden /><span>Saved to vault: {n.title}</span></button>)}</div>
+}
 export function AssistantBody({ m, live, artifacts }: { m: Message; live: boolean; artifacts?: Artifact[] }) {
-  const segs = useMemo(() => segments(m.parts), [m.parts])
+  const flavor = useFlavor(m.modelKey), segs = useMemo(() => segments(m.parts), [m.parts])
+  if (flavor) return <Native f={flavor} m={m} live={live} artifacts={artifacts} memory={s => <Notes notes={s.notes} />} />
   return <>
     {segs.map((s, i) => {
       const tail = live && i === segs.length - 1
       if (s.type === 'text') return <Markdown key={s.key} text={s.text} live={tail} artifacts={artifacts} />
       if (s.type === 'thinking') return <Thinking key={s.key} id={`${m.id}:${s.key}`} text={s.text} live={tail} brand={m.brand} since={m.createdAt} />
       if (s.type === 'tools') return <ToolGroup key={s.key} tools={s.tools} live={live} />
-      return <div key={s.key} className="ch-notes">{s.notes.map((n, j) => <button key={j} type="button" className="ch-note" onClick={() => { const st = useStore.getState(); openNote(st.space === 'code' ? st.session?.project ?? st.project?.path ?? '' : '', n.path) }}><BookOpen size={13} aria-hidden /><span>Saved to vault: {n.title}</span></button>)}</div>
+      return <Notes key={s.key} notes={s.notes} />
     })}
   </>
 }
-export function Waiting({ since, brand }: { since: number; brand?: Brand }) {
-  const now = useNow(true)
+export function Waiting({ since, brand, modelKey }: { since: number; brand?: Brand; modelKey?: string }) {
+  const now = useNow(true), flavor = useFlavor(modelKey)
+  if (flavor) return <div className={`nv is-${flavor}`}><NativeLive f={flavor} since={since} /></div>
   return <div className="ch-wait" role="status"><Ponder brand={brand} since={since} now={now} />{now - since > 2500 && <span className="ch-dim ch-num">{duration(now - since)}</span>}</div>
 }
 /** When, how long and, with the user's own API keys, what it cost. Tokens are on the Usage page. */
@@ -152,7 +158,7 @@ function Assistant({ m, last, busy, artifacts, checkpoint, laterChanges, onUndon
     <header className="ch-who">{m.brand && <LogoTile brand={m.brand} />}<span>{m.modelName ?? 'AI'}</span>{effort && !/^(none|off|default)$/i.test(effort) && <span className="ch-dim">{effortLabel(effort)}</span>}</header>
     <div className="ch-body">
       <AssistantBody m={m} live={live} artifacts={artifacts} />
-      {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} />}
+      {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} modelKey={m.modelKey} />}
       {made.length > 0 && !live && <div className="ch-made">{made.map(a => { const K = KIND[a.kind]; return <button key={a.id} type="button" className="ch-madecard" onClick={() => openArtifact(a.id)}><K.Icon size={18} aria-hidden /><span><b>{a.title}</b><small>{K.label}{a.version > 1 ? `, version ${a.version}` : ''}</small></span></button> })}</div>}
       {checkpoint && !busy && <ChangesCard key={checkpoint.id} cp={checkpoint} later={laterChanges} onDone={onUndone} />}
       {m.status === 'cancelled' && <p className="ch-dim ch-stopped">You stopped this reply.</p>}

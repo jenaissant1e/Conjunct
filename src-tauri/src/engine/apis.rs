@@ -201,10 +201,13 @@ fn parse_models(v: &Value) -> Vec<ApiModel> {
         // Services list these beside the ones you can talk to.
         let low = id.to_ascii_lowercase();
         let other = ["embed", "whisper", "tts", "dall-e", "moderation", "transcribe", "rerank", "gpt-image", "imagen", "veo-", "sora"].iter().any(|w| low.contains(w));
+        // Venice says what a model is for, and which ones are switched off for now.
+        let spec = &m["model_spec"];
+        let other = other || spec["offline"] == true || (spec.is_object() && m["type"].as_str().is_some_and(|t| t != "text"));
         if !can || other || id.is_empty() || id.len() > 200 || out.iter().any(|x| x.id == id) {
             continue;
         }
-        let name = ["display_name", "displayName", "name"].iter().find_map(|k| m[*k].as_str()).filter(|n| !n.starts_with("models/")).unwrap_or(id);
+        let name = ["display_name", "displayName", "name"].iter().find_map(|k| m[*k].as_str()).or_else(|| spec["name"].as_str()).filter(|n| !n.starts_with("models/")).unwrap_or(id);
         out.push(ApiModel { id: id.into(), name: name.trim().into(), price: listed_price(m) });
     }
     out.sort_by_key(|m| m.name.to_lowercase());
@@ -217,6 +220,11 @@ fn sane(p: &Price) -> bool {
 
 /// Some services (OpenRouter, for one) name dollars per single token in their list.
 fn listed_price(m: &Value) -> Option<Price> {
+    // Venice: dollars per million, in its own place.
+    let v = &m["model_spec"]["pricing"];
+    if let (Some(input), Some(output)) = (v["input"]["usd"].as_f64(), v["output"]["usd"].as_f64()) {
+        return Some(Price { input, output, cached: v["cache_input"]["usd"].as_f64() }).filter(sane);
+    }
     let n = |k: &str| m["pricing"][k].as_str().and_then(|s| s.parse::<f64>().ok()).or_else(|| m["pricing"][k].as_f64()).map(|x| (x * 1e6 * 1e6).round() / 1e6);
     Some(Price { input: n("prompt")?, output: n("completion")?, cached: n("input_cache_read") }).filter(sane)
 }
@@ -401,7 +409,7 @@ pub async fn api_remove(id: String) -> Result<Vec<Api>, String> {
 }
 
 /// Windows Credential Manager: encrypted for this Windows user, and gone from it when the key is removed.
-mod vault {
+pub(crate) mod vault {
     use windows::{
         core::{PCWSTR, PWSTR},
         Win32::Security::Credentials::{CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC},
@@ -521,5 +529,14 @@ mod tests {
         assert!(c[&id]["env"][0].as_str().unwrap().ends_with("_3") && !c.to_string().contains("made-up-key"));
         assert!(!serde_json::to_string(&a).unwrap().contains("made-up-key"));
         assert!(clean_key(&Some("a b".into())).is_err());
+    }
+
+    #[test]
+    fn venice_names_prices_and_switched_off_models() {
+        let spec = |name: &str, off: bool| json!({ "name": name, "offline": off, "pricing": { "input": { "usd": 5 }, "cache_input": { "usd": 0.25 }, "output": { "usd": 25 } } });
+        let l = parse_models(&json!({ "data": [{ "id": "glm-x", "type": "text", "model_spec": spec("GLM X", false) }, { "id": "old", "type": "text", "model_spec": spec("Old", true) }, { "id": "painter", "type": "image", "model_spec": spec("Painter", false) }] }));
+        assert_eq!(l.len(), 1);
+        let p = l[0].price.as_ref().unwrap();
+        assert_eq!((l[0].name.as_str(), p.input, p.output, p.cached), ("GLM X", 5.0, 25.0, Some(0.25)));
     }
 }
