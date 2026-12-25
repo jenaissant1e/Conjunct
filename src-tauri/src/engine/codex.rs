@@ -262,6 +262,7 @@ impl Reader {
                 }
                 step(item, method == "item/completed").map(Ev::Tool).into_iter().collect()
             }
+            "turn/plan/updated" => parse::todos(p.get("plan"), "step").map(Ev::Tool).into_iter().collect(),
             "thread/tokenUsage/updated" => {
                 let u = &p["tokenUsage"];
                 // Opening an old conversation reports its last turn once more.

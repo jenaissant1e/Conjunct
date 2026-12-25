@@ -25,6 +25,19 @@ Use it with a project
 Switch to Code, open a folder and write what you want. Rules (AGENTS.md, CLAUDE.md, opencode.json, .opencode)
 and OpenCode agents are found by themselves, also when they are in a folder above the one you opened.
 
+New in 1.5.0
+- When an AI has questions, you get cards to click (or press 1, 2, 3) instead of a wall of text.
+- AIs that start helpers of their own (Antigravity swarms, Claude and OpenCode agents) show them in the sidebar.
+  Click one to see what it thinks and does.
+- The plan an AI follows stays visible as a checklist while it works.
+- The Vault map is a galaxy: every note is a star, every kind of note has its own colour and place.
+- Put your GitHub account on your profile, and choose what your share card shows. Give it your own picture, GIF,
+  video or music.
+- New logo, a calmer message box, clearer settings and smoother motion.
+- A card tells you when a new version is out.
+- Christmas theme with lights and snow. Switch it on or off in Settings > Appearance.
+- The bar at the bottom of code sessions is hidden. Bring it back in Settings > Appearance.
+
 New in 1.4.0
 - See everything an AI does as it works: its thoughts, each command with its output and every change. Prefer it
   short? Settings > Appearance > AI activity.

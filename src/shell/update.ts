@@ -25,6 +25,10 @@ export async function installUpdate() {
   await s.guard(() => api.releaseInstall())
   useUpdate.setState({ state: 'idle' })
 }
+/** The card that tells about a new version comes once for each; the button in the title bar stays. */
+const SEEN = 'update.seen'
+export const useNotice = create<{ hidden: string | null }>(() => { let hidden: string | null = null; try { hidden = localStorage.getItem(SEEN) } catch { /* shown again then */ } return { hidden } })
+export const hideNotice = (version: string) => { useNotice.setState({ hidden: version }); try { localStorage.setItem(SEEN, version) } catch { /* shown again next time */ } }
 let on = false
 export function watchUpdates() {
   if (on) return; on = true

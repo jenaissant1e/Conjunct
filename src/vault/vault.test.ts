@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { NoteMeta, VaultGraph } from '../lib/types'
-import { applyFilter, Layout, NO_FILTER, placeLabels, within, neighbours } from './graph'
+import { applyFilter, groupsOf, Layout, NO_FILTER, placeLabels, within, neighbours } from './graph'
 import { countTasks, merge3, outline, parseLink, rank, resolveLink, score, splitFrontmatter, tagCounts, titleProblem, toggleTask, tree } from './notes'
 
 const note = (id: string, o: Partial<NoteMeta> = {}): NoteMeta => ({ id, title: id.split('/').pop()!.replace('.md', ''), folder: id.split('/').slice(0, -1).join('/'), tags: [], links: [], pinned: false, mtime: 1, excerpt: '', author: 'you', ...o })
@@ -48,6 +48,15 @@ describe('graph', () => {
     expect(l.settled).toBe(true); expect(l.pos.every(Number.isFinite)).toBe(true); expect(l.radius()).toBeLessThan(900)
     let min = Infinity; for (let i = 0; i < 200; i++) for (let j = 0; j < i; j++) min = Math.min(min, Math.hypot(l.pos[i * 3] - l.pos[j * 3], l.pos[i * 3 + 1] - l.pos[j * 3 + 1], l.pos[i * 3 + 2] - l.pos[j * 3 + 2]))
     expect(min).toBeGreaterThan(3)
+  })
+  test('kinds: top folder, else tag, else loose, and each kind stays together', () => {
+    const k = groupsOf({ nodes: [node('a', { folder: 'Plans/2026' }), node('b'), node('b2'), node('c'), { ...node('t'), kind: 'tag' }], links: [{ source: 'b', target: 't' }, { source: 'b2', target: 't' }] })
+    expect(['a', 'b', 'c', 't'].map(i => k.of.get(i)?.key)).toEqual(['Plans', '#t', 'Loose notes', undefined]); expect(new Set(k.list.map(x => x.color)).size).toBe(3)
+    const many = groupsOf({ nodes: Array.from({ length: 30 }, (_, i) => node('n' + i, { folder: 'F' + (i % 15) })), links: [] }); expect(many.list.length).toBe(10); expect(many.list.reduce((s, x) => s + x.count, 0)).toBe(30)
+    const nodes = Array.from({ length: 90 }, (_, i) => node('n' + i)), l = new Layout(nodes, [], undefined, id => Number(id.slice(1)) % 3, 3)
+    let n = 0; while (!l.settled && n++ < 1000) l.step()
+    const mid = [0, 1, 2].map(g => { const m = nodes.map((_, i) => i).filter(i => i % 3 === g); return [0, 2].map(a => m.reduce((s, i) => s + l.pos[i * 3 + a], 0) / m.length) })
+    expect(Math.hypot(mid[0][0] - mid[1][0], mid[0][1] - mid[1][1])).toBeGreaterThan(60); expect(l.pos.every(Number.isFinite)).toBe(true)
   })
   test('labels never overlap', () => { const l = placeLabels([{ i: 0, x: 0, y: 0, w: 50, h: 14, p: 1 }, { i: 1, x: 20, y: 4, w: 50, h: 14, p: 2 }, { i: 2, x: 0, y: 40, w: 50, h: 14, p: 0 }], 9); expect(l.map(x => x.i)).toEqual([1, 2]) })
 })

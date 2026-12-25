@@ -1,4 +1,10 @@
-/** The Conjunct mark without its tile, in the colour of the text around it. Same drawing as public/icon.svg. */
+import { useChristmas } from '../chat/work'
+
+/** The Conjunct prompt without its tile, in the colour of the text around it. Same drawing as public/icon.svg. */
 export const Mark = ({ size = 20, className }: { size?: number; className?: string }) => (
-  <svg className={className} width={size} height={size} viewBox="82 82 348 348" fill="currentColor" aria-hidden><g transform="rotate(-45 256 256)"><path fillRule="evenodd" d="M64 256a128 128 0 1 1 256 0a128 128 0 1 1-256 0ZM192 256a128 128 0 1 1 256 0a128 128 0 1 1-256 0Z" /><path d="M256 178A102 102 0 0 1 256 334A102 102 0 0 1 256 178Z" /></g></svg>
+  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden><rect x="2" y="3.5" width="20" height="17" rx="5.5" strokeWidth="1.8" /><path d="M7 9l3.6 3L7 15" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /><path d="M12.6 15.6h4.4" strokeWidth="2" strokeLinecap="round" /></svg>
 )
+/** The whole logo, dressed for Christmas while that theme is on. */
+export function AppIcon({ size = 40, className }: { size?: number; className?: string }) {
+  return <img className={className} src={useChristmas() ? '/icon-christmas.svg' : '/icon-plain.svg'} width={size} height={size} alt="" draggable={false} />
+}

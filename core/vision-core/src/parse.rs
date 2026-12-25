@@ -147,6 +147,17 @@ pub fn acp_tool(u: &Value) -> Option<ToolPatch> {
     Some(t)
 }
 
+/// An AI's to-do list as one step that is replaced each time it changes. `text` names the field with the words.
+pub fn todos(list: Option<&Value>, text: &str) -> Option<ToolPatch> {
+    let l: Vec<Value> = list?.as_array()?.iter().take(60).filter_map(|e| {
+        let state = match s(e, "status").unwrap_or_default() { "completed" | "done" => "completed", "in_progress" | "inProgress" => "in_progress", _ => "pending" };
+        Some(serde_json::json!({"content": cut(s(e, text)?, 300), "status": state}))
+    }).collect();
+    if l.is_empty() { return None; }
+    let done = l.iter().all(|e| e["status"] == "completed");
+    Some(ToolPatch { id: "plan".into(), title: Some("Plan".into()), kind: Some("think".into()), status: Some(if done { "done" } else { "running" }.into()), input: Some(serde_json::json!({ "todos": l }).to_string()), ..Default::default() })
+}
+
 /// One ACP `session/update`.
 pub fn acp_update(u: &Value) -> Vec<Ev> {
     let text = || u.get("content").and_then(|c| s(c, "text")).filter(|t| !t.is_empty()).map(str::to_owned);
@@ -154,6 +165,7 @@ pub fn acp_update(u: &Value) -> Vec<Ev> {
         "agent_message_chunk" => text().map(|text| Ev::Text { seg: s(u, "messageId").unwrap_or_default().into(), text }).into_iter().collect(),
         "agent_thought_chunk" => text().map(Ev::Think).into_iter().collect(),
         "tool_call" | "tool_call_update" => acp_tool(u).map(Ev::Tool).into_iter().collect(),
+        "plan" => todos(u.get("entries"), "content").map(Ev::Tool).into_iter().collect(),
         "usage_update" => {
             let n = |k: &str| u.get(k).and_then(Value::as_u64).unwrap_or(0);
             if n("used") > 0 { vec![Ev::Usage { used: n("used"), size: n("size") }] } else { vec![] }

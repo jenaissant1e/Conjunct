@@ -7,6 +7,9 @@ import { useStore, type View } from '../lib/store'
 import type { SessionMeta } from '../lib/types'
 import { Avatar, Button, confirm, contextMenu, cx, IconButton, Logo, Menu, type MenuItem } from '../ui'
 import { applyPreset, needPresets, showPreset, useActivePreset, usePresets } from '../presets/library'
+import { openHelper, useHelpers, useHelpersOf } from '../chat/helpers'
+import { ACTIVE } from '../chat/logic/steps'
+import { Dot, STATE } from '../panel/agentState'
 import { actions } from './shortcuts'
 import { clampSide, clicked, group, hover, SIDE_DEFAULT, SIDE_MAX, SIDE_MIN, startClock, toggleSection, useClock, useHover, useSections, type Press } from './side'
 import { ago, openSettings, setSidebarWidth, useShell } from './state'
@@ -41,8 +44,8 @@ const menuFor = (s: SessionMeta, rename: () => void): MenuItem[] => [
 const Ago = ({ t }: { t: number }) => <>{useClock(() => ago(t))}</>
 /** Listens only to what concerns this one conversation, so a reply streaming elsewhere never draws the list again. */
 const Row = memo(function Row({ s, sub, showSpace }: { s: SessionMeta; sub?: string; showSpace?: boolean }) {
-  const active = useStore(x => (x.opening ?? x.session?.id) === s.id), busy = useStore(x => !!x.busy[s.id]), asks = useStore(x => x.permissions.some(p => p.sessionId === s.id))
-  const [edit, setEdit] = useState(false), title = s.title || 'New session', second = asks ? 'Needs your approval' : sub
+  const active = useStore(x => (x.opening ?? x.session?.id) === s.id), busy = useStore(x => !!x.busy[s.id]), asks = useStore(x => x.permissions.some(p => p.sessionId === s.id)), wonders = useHelpers(h => !!h.asks[s.id]) && !busy
+  const [edit, setEdit] = useState(false), title = s.title || 'New session', second = asks ? 'Needs your approval' : wonders ? 'Needs your answer' : sub
   const rename = () => setEdit(true)
   const commit = (v: string) => { setEdit(false); const t = v.trim(); if (t && t !== s.title) void st().patchSession(s.id, { title: t }) }
   const icon = <span className={cx('sh-row-icon', busy && 'is-busy')}>{s.brand ? <Logo brand={s.brand} size={15} /> : s.space === 'code' ? <Code2 size={15} /> : <MessageCircle size={15} />}</span>
@@ -52,7 +55,7 @@ const Row = memo(function Row({ s, sub, showSpace }: { s: SessionMeta; sub?: str
         onKeyDown={e => { if (e.nativeEvent.isComposing) return; if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = s.title; e.currentTarget.blur() } }} />
     </div>
   )
-  return (
+  return <>
     <div className={cx('sh-row', active && 'is-active', second && 'has-sub')} data-session={s.id} onContextMenu={e => contextMenu(e, menuFor(s, rename))} onPointerEnter={() => hover(s.id)}>
       <button type="button" className="sh-row-open" aria-current={active || undefined} onFocus={() => hover(s.id)} onDoubleClick={rename} onKeyDown={e => {
         if (e.key === 'F2') { e.preventDefault(); rename() }
@@ -60,14 +63,23 @@ const Row = memo(function Row({ s, sub, showSpace }: { s: SessionMeta; sub?: str
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); near(e.currentTarget, e.key === 'ArrowDown' ? 1 : -1)?.focus() }
       }}>
         {icon}
-        <span className="sh-row-text"><span className="sh-row-title">{title}</span>{second && <span className={cx('sh-row-sub', asks && 'is-ask')}>{second}</span>}</span>
+        <span className="sh-row-text"><span className="sh-row-title">{title}</span>{second && <span className={cx('sh-row-sub', (asks || wonders) && 'is-ask')}>{second}</span>}</span>
         {busy ? <span className="sr-only">Replying</span> : <span className="sh-row-time">{showSpace ? (s.space === 'code' ? 'Code' : 'Chat') : <Ago t={s.updatedAt} />}</span>}
-        {asks && <span className="sh-ask" aria-hidden />}
+        {(asks || wonders) && <span className="sh-ask" aria-hidden />}
       </button>
       <button type="button" className="sh-row-more" aria-label={`Options for ${title}`} tabIndex={-1} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); contextMenu({ preventDefault: () => e.preventDefault(), stopPropagation: () => e.stopPropagation(), clientX: r.left, clientY: r.bottom + 2 }, menuFor(s, rename)) }}><Ellipsis size={15} /></button>
     </div>
-  )
+    <Helpers id={s.id} open={active} />
+  </>
 })
+/** Agents this conversation started: all of them while it is open, else only those still at work. */
+function Helpers({ id, open }: { id: string; open: boolean }) {
+  const all = useHelpersOf(id), shown = useHelpers(h => (h.shown?.session === id ? h.shown.id : null)), list = open ? all : all.filter(ACTIVE)
+  if (!list.length) return null
+  return <div className="sh-helpers" role="group" aria-label="Agents of this conversation">{list.slice(0, 12).map(h => (
+    <button key={h.id} type="button" className={cx('sh-helper', open && shown === h.id && 'is-active')} title={h.task || undefined} onClick={() => void openHelper(id, h.id)}><Dot h={h} /><span>{h.name}</span><small>{h.state === 'working' ? h.step || STATE.working : h.state === 'waiting' ? 'Waiting' : STATE[h.state]}</small></button>
+  ))}{list.length > 12 && <small className="sh-helper-more">and {list.length - 12} more</small>}</div>
+}
 /** The row before or after this one, whatever section it is in. */
 function near(el: HTMLElement, d: 1 | -1): HTMLElement | undefined { const all = [...(el.closest('.sh-list')?.querySelectorAll<HTMLElement>('.sh-row-open') ?? [])]; return all[all.indexOf(el) + d] }
 
@@ -158,10 +170,10 @@ function Nav() {
   return (
     <Section name="Tools"><nav className="sh-nav" aria-label="Tools">
         {NAV.slice(0, FIRST).map(n => (
-          <button key={n.view} type="button" className={cx('sh-nav-item', view === n.view && 'is-active')} aria-current={view === n.view || undefined} aria-label={n.label} onClick={() => setView(n.view)}><n.icon size={16} /><span>{n.label}</span></button>
+          <button key={n.view} type="button" className={cx('sh-nav-item', view === n.view && 'is-active')} aria-current={view === n.view || undefined} title={n.label} aria-label={n.label} onClick={() => setView(n.view)}><n.icon size={16} /><span>{n.label}</span></button>
         ))}
         <Menu label="More tools" items={rest.map(n => ({ label: n.view === 'connections' && bad ? 'Connections (needs attention)' : n.label, icon: <n.icon size={15} />, onSelect: () => setView(n.view) }))} trigger={
-          <button type="button" className={cx('sh-nav-item', here && 'is-active')} aria-label={`${here ? `${here.label}. ` : ''}More tools${bad ? ', a connection needs attention' : ''}`}>{here ? <here.icon size={16} /> : <Ellipsis size={16} />}<span>{here?.label ?? 'More'}</span>{bad && <i className="sh-ask" />}<ChevronRight className="sh-nav-more" size={14} /></button>
+          <button type="button" title="More tools" className={cx('sh-nav-item', here && 'is-active')} aria-label={`${here ? `${here.label}. ` : ''}More tools${bad ? ', a connection needs attention' : ''}`}>{here ? <here.icon size={16} /> : <Ellipsis size={16} />}<span>{here?.label ?? 'More'}</span>{bad && <i className="sh-ask" />}<ChevronRight className="sh-nav-more" size={14} /></button>
         } />
       </nav></Section>
   )

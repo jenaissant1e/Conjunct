@@ -17,21 +17,27 @@
 | **Prompt queue** | Keep typing while an AI answers. Waiting messages can be sent now, edited, reordered or deleted. |
 | **Prompt library** | Ready-made and your own system prompts, used in any chat with one click. |
 | **Watch it work** | Thoughts, commands with their output and every change appear as they happen, or folded into one line. |
+| **Question cards** | When an AI needs a decision, you choose from cards with the mouse or the number keys. |
+| **Agents at work** | Helpers an AI starts by itself appear below its chat in the sidebar, each with its own live view. |
 | **Code sessions** | Files, search, changes, terminal and preview next to the chat. |
 | **You stay in control** | Four modes, from *Plan* (changes nothing) to *Full access*, plus your own rules for commands, files and sites. |
 | **Restore points** | The project is saved before each AI turn, separately from your own Git history. |
-| **Vault** | Markdown notes per project, shared by every AI and compatible with Obsidian. |
+| **Vault** | Markdown notes per project, shared by every AI and compatible with Obsidian. See them as a galaxy, with a colour for every kind of note. |
 | **Agents** | Give an AI a role and instructions, then use it in any chat. |
 | **Automations** | Run prompts on a schedule, at launch or when files change. |
 | **Eye** | A built-in browser. Pages an AI makes open here, beside the chat. Ask about one page or compare several tabs, and save pages to the Vault. An AI can control it only after you turn that on, and each chat asks first. |
-| **Profile** | Your token activity, streaks and most used AIs, with a card you can share. |
+| **Profile** | Your token activity, streaks and most used AIs, plus your GitHub account. Share it as a card with your own picture, GIF, video or music behind it. |
 | **Transfer** | Bring conversations in from OpenCode, Antigravity and Claude, and export them again. |
 
 ![The start screen in Conjunct](docs/images/home.jpg)
 
+![Notes in the Vault as a galaxy of coloured stars](docs/images/galaxy.jpg)
+
 ![Asking about several open tabs in the built-in browser](docs/images/browser.jpg)
 
 ![The profile page with token activity](docs/images/profile.jpg)
+
+![The share card with a moving background and music](docs/images/share-card.jpg)
 
 <sub>Screenshots show sample data.</sub>
 
@@ -41,6 +47,7 @@
 - You sign in to each AI in that company's own window. Conjunct never sees your password.
 - API keys are kept in Windows Credential Manager.
 - The app asks GitHub now and then whether a new version is out. Nothing about you is sent.
+- If you put a GitHub account on your profile, only its public information is read.
 
 ## Install and update
 

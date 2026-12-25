@@ -1,0 +1,17 @@
+/* Small movements that show where things come from. base.css switches all of them off for reduced motion. */
+@keyframes mo-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes mo-pop { from { opacity: 0; transform: scale(.86) translateY(6px); } }
+@keyframes mo-logo { 0% { opacity: 0; transform: scale(.6) rotate(-10deg); } 60% { transform: scale(1.06) rotate(2deg); } }
+@keyframes mo-send { 40% { transform: scale(.82); } }
+/* start screens */
+.ch-home-in > * { animation: mo-rise 460ms var(--ease-out) backwards; } .ch-home-in > :nth-child(2) { animation-delay: 70ms; } .ch-home-in > :nth-child(3) { animation-delay: 140ms; }
+.ch-home .ch-mark { animation: mo-logo 620ms var(--ease-out) backwards; } .ch-home .ch-mark:hover { transform: rotate(-4deg) scale(1.05); } .ch-home .ch-mark { transition: transform var(--dur-3) var(--ease-out); }
+.ch-start > * { animation: mo-rise 420ms var(--ease-out) backwards; } .ch-start > p { animation-delay: 60ms; } .ch-start + .ch-dock { animation: mo-rise 420ms 100ms var(--ease-out) backwards; }
+/* a message lands, an answer starts */
+.ch-turn-row:nth-last-child(-n + 2) .ch-user { transform-origin: bottom right; animation: mo-pop 300ms var(--ease-out) backwards; }
+.ch-turn-row:last-child .ch-who { animation: mo-rise 260ms var(--ease-out) backwards; } .ch-tools.is-full > *, .ch-page, .ch-perm { animation: mo-rise 260ms var(--ease-out) backwards; }
+/* controls answer to the hand */
+.ch-send:not(:disabled):hover svg { transform: translateY(-1.5px); } .ch-send svg { transition: transform var(--dur-2) var(--ease-out); } .ui-btn:active:not(:disabled) { transform: scale(.975); } .ui-btn { transition-property: background, color, box-shadow, transform, opacity; }
+.sh-nav-item > svg, .sh-row-icon { transition: transform var(--dur-2) var(--ease-out); } .sh-nav-item:hover > svg:first-child { transform: scale(1.12); }
+.sh-helper { animation: mo-rise 260ms var(--ease-out) backwards; } .sh-update { animation: mo-pop 420ms var(--ease-out) backwards; }
+.ui-logotile { transition: transform var(--dur-3) var(--ease-out); } .ch-pick:hover .ui-logotile { transform: rotate(-6deg) scale(1.06); }

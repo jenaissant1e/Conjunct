@@ -12,7 +12,7 @@ import { closePanel, isShown, shutTab, usePanel } from './state'
 import { TabStrip } from './TabStrip'
 
 const Editor = lazy(() => import('../code/Editor')), DiffView = lazy(() => import('../code/DiffView')), TerminalPanel = lazy(() => import('../code/Terminal')), Preview = lazy(() => import('../code/Preview')), ReviewChanges = lazy(() => import('../code/ReviewChanges')), FilesTab = lazy(() => import('./FilesTab')), ChangesPanel = lazy(() => import('../code/ChangesPanel')), Tasks = lazy(() => import('../code/Tasks'))
-const SideChat = lazy(() => import('./SideChat')), Running = lazy(() => import('./RunningTasks')), ArtifactList = lazy(() => import('./ArtifactList')), ArtifactPanel = lazy(() => import('../chat/ArtifactPanel')), BrowserView = lazy(() => import('../tools/BrowserView'))
+const SideChat = lazy(() => import('./SideChat')), Running = lazy(() => import('./RunningTasks')), Agents = lazy(() => import('./Agents')), ArtifactList = lazy(() => import('./ArtifactList')), ArtifactPanel = lazy(() => import('../chat/ArtifactPanel')), BrowserView = lazy(() => import('../tools/BrowserView'))
 const docs = () => import('../code/docs')
 const wait = <div className="pn-wait"><Spinner label="Opening" /></div>
 const ROOM = 620
@@ -35,6 +35,7 @@ function Content({ id, close, wide }: { id: string; close: () => void; wide: boo
     case 'review': return <ReviewChanges checkpointId={t.id} onClose={close} />
     case 'side': return <SideChat />
     case 'running': return <Running />
+    case 'agents': return <Agents />
     case 'artifacts': return <ArtifactList />
     case 'artifact': return <ArtifactPanel id={t.id} onClose={close} />
     default: return null

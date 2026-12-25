@@ -10,6 +10,7 @@ import { focusComposer, rootOf, sendMessage, useLocal } from './local'
 import { accessNote, folderName, kindOf, modeOf } from './logic/access'
 import { diffLines, diffStat, hunks } from './logic/diff'
 import { toolSummary } from './logic/parts'
+import { isTodo } from './logic/steps'
 import { tail, useWork } from './work'
 
 const ICON: Record<ToolCall['kind'], typeof Wrench> = { read: FileText, edit: FilePen, delete: FileX, move: ArrowRightLeft, search: Search, execute: Terminal, think: Brain, fetch: Globe, other: Wrench }
@@ -84,7 +85,7 @@ const Step = memo(function Step({ tool }: { tool: ToolCall }) {
 
 export const ToolGroup = memo(function ToolGroup({ tools, live }: { tools: ToolCall[]; live: boolean }) {
   const [open, setOpen] = useState<boolean | null>(null), full = useWork(s => s.show === 'full')
-  if (full) return <div className="ch-tools is-full">{tools.map(t => <Step key={t.id} tool={t} />)}</div>
+  if (full) return <div className="ch-tools is-full">{tools.filter(t => !isTodo(t)).map(t => <Step key={t.id} tool={t} />)}</div>
   if (tools.length === 1) return <div className="ch-tools"><Row tool={tools[0]} /></div>
   const failed = tools.filter(t => t.status === 'failed').length, now = live ? tools.find(t => t.status === 'running' || t.status === 'pending') : undefined, show = open ?? false
   return (

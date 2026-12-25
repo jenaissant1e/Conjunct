@@ -6,6 +6,7 @@ import './code.css'
 import * as L from './lib'
 import { ProjectHome, useFolderDrop } from './Projects'
 import StatusBar from './StatusBar'
+import { useLook } from '../chat/work'
 import { setRoot } from './tree'
 import { refreshGit, saved, useRoot, useWs, watch } from './ws'
 
@@ -15,6 +16,7 @@ const onPanel = (x: number, y: number) => !useStore.getState().project || !!docu
 
 /** The conversation in a project. Files, changes, terminals and the rest are tabs of the side panel. */
 export default function CodeView() {
+  const bar = useLook(x => x.statusBar)
   const root = useRoot(), project = useStore(s => s.project), over = useFolderDrop(onPanel)
   useEffect(watch, [])
   useEffect(() => { usePanel.setState({ dropping: over && !!project }) }, [over, !project])
@@ -31,7 +33,7 @@ export default function CodeView() {
   return (
     <div className="cd-root">
       <section className="cd-talk" aria-label="Conversation"><Suspense fallback={<div className="cd-center cd-late"><Spinner label="Loading" /></div>}><Conversation /></Suspense></section>
-      <StatusBar />
+      {bar && <StatusBar />}
     </div>
   )
 }

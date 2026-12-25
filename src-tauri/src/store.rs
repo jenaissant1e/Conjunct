@@ -121,6 +121,23 @@ pub struct Profile {
     #[serde(default)]
     pub handle: String,
     pub avatar: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github: Option<GithubProfile>,
+}
+
+/// The GitHub account the user put on their profile, as it was when they added it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GithubProfile {
+    pub login: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub repos: u64,
+    #[serde(default)]
+    pub followers: u64,
+    /// Signed in on github.com, not just typed.
+    #[serde(default)]
+    pub verified: bool,
 }
 
 /// What AIs may do. Each switch is enforced by the engine. Memory has its own setting.
@@ -308,6 +325,7 @@ fn tidy(mut s: Settings) -> Settings {
         s.profile.name = d.profile.name;
     }
     s.profile.handle = s.profile.handle.chars().filter(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')).take(30).collect::<String>().to_lowercase();
+    s.profile.github = s.profile.github.take().and_then(|g| Some(GithubProfile { login: crate::github::login(&g.login)?, ..g }));
     s.appearance = s.appearance.tidy();
     // Full access is a choice for one chat, never where new chats start.
     if s.default_access == Access::Full {
@@ -935,6 +953,33 @@ fn save_card(path: &Path, png: &[u8]) -> Result<(), String> {
     std::fs::write(path, png).map_err(|e| format!("The card could not be saved: {e}"))
 }
 
+/// Saves the moving card. The body is the length of the path (4 bytes), the path, then the video.
+#[tauri::command]
+pub async fn profile_video_save(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let tauri::ipc::InvokeBody::Raw(body) = request.body() else { return Err("The video could not be saved. Try again.".into()) };
+    let body = body.clone();
+    blocking(move || {
+        let (path, video) = video_parts(&body).ok_or("The video could not be saved. Try again.")?;
+        save_video(Path::new(path), video)
+    })
+    .await
+}
+
+fn video_parts(body: &[u8]) -> Option<(&str, &[u8])> {
+    let (len, rest) = body.split_first_chunk::<4>()?;
+    let (path, video) = rest.split_at_checked(u32::from_le_bytes(*len) as usize)?;
+    Some((std::str::from_utf8(path).ok()?, video))
+}
+
+fn save_video(path: &Path, video: &[u8]) -> Result<(), String> {
+    let is = |e: &str| path.extension().is_some_and(|x| x.eq_ignore_ascii_case(e));
+    let good = (is("mp4") && video.get(4..8) == Some(b"ftyp")) || (is("webm") && video.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]));
+    if !path.is_absolute() || !good {
+        return Err("The card could not be made into a video. Try again.".into());
+    }
+    std::fs::write(path, video).map_err(|e| format!("The card could not be saved: {e}"))
+}
+
 #[tauri::command]
 pub async fn usage_stats(days: u32) -> Result<UsageStats, String> {
     blocking(move || {
@@ -987,6 +1032,11 @@ mod tests {
         assert!(save_card(&t.0.join("card.png"), b"MZ").is_err());
         assert!(save_card(Path::new("card.png"), png).is_err());
         save_card(&t.0.join("card.png"), png).unwrap();
+        let film = b"\0\0\0\x18ftypmp42";
+        assert!(save_video(&t.0.join("card.exe"), film).is_err() && save_video(&t.0.join("card.mp4"), b"MZ").is_err() && save_video(Path::new("card.mp4"), film).is_err());
+        save_video(&t.0.join("card.mp4"), film).unwrap();
+        assert_eq!(video_parts(b"\x02\0\0\0abXY"), Some(("ab", &b"XY"[..])));
+        assert_eq!(video_parts(b"\xff\0\0\0ab"), None);
         assert_eq!(std::fs::read(t.0.join("card.png")).unwrap(), png);
     }
 

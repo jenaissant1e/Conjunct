@@ -43,7 +43,7 @@ export default function VaultView() {
           items={[{ label: 'Personal', icon: <UserRound size={15} />, onSelect: () => choose('') }, ...(projects.length ? ['sep' as const] : []), ...projects.map(p => ({ label: p.name, icon: <FolderOpen size={15} />, onSelect: () => choose(p.path) })), ...(info ? ['sep' as const, { label: 'Show files in Explorer', icon: <Library size={15} />, onSelect: () => void guard(() => api.revealPath(info.path)) }] : [])]} />
         <span className="vt-count">{notes ? `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}, shared with every AI` : ''}</span>
         <span className="vt-grow" />
-        <Segmented label="View" value={ui.tab} onChange={tab => ui.set({ tab })} options={[{ value: 'notes', label: 'Notes', icon: <FileText size={13} /> }, { value: 'graph', label: 'Graph', icon: <Orbit size={13} /> }]} />
+        <Segmented label="View" value={ui.tab} onChange={tab => ui.set({ tab })} options={[{ value: 'notes', label: 'Notes', icon: <FileText size={13} /> }, { value: 'graph', label: 'Galaxy', icon: <Orbit size={13} /> }]} />
         <Button variant="ghost" className="vt-findbtn" icon={<Search size={15} />} aria-label="Find a note" onClick={() => setFinding(true)}><span className="vt-wide">Find <Kbd>Ctrl+O</Kbd></span></Button>
         <Button icon={<Plus size={15} />} onClick={() => create('')}>New note</Button>
       </header>

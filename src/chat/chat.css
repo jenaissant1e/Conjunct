@@ -257,7 +257,7 @@
 .ch-whole { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; } .ch-whole > .ch-diff { width: 100%; } .ch-whole.is-all > .ch-perm-cmd, .ch-whole.is-all > .ch-diff { max-height: none; }
 .ch-perm-rule { font-size: var(--fs-xs); color: var(--text-2); overflow-wrap: anywhere; } .ch-perm-rule code { padding: 1px 5px; border-radius: 5px; background: var(--bg-inset); color: var(--text-1); white-space: pre-wrap; }
 .ch-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border-radius: var(--r-m); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--hl), var(--shadow-1); font-size: var(--fs-s); } .ch-plan b { font-weight: 500; } .ch-plan p { color: var(--text-2); font-size: var(--fs-xs); } .ch-plan > div:first-child { flex: 1 1 220px; min-width: 0; } .ch-plan footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-@container (max-width: 420px) { .ch-bar { flex-wrap: wrap; } .ch-send { margin-left: auto; } .ch-bar .ch-meter .ch-num { display: none; } }
+@container (max-width: 420px) { .ch-bar { flex-wrap: wrap; } .ch-bar :is(.ch-pick-think, .ch-pick-duo) { display: none; } .ch-send { margin-left: auto; } .ch-bar .ch-meter .ch-num { display: none; } }
 .ch-perm-rule .ch-whole { margin-top: 6px; } .ch-perm-rule .ch-whole:not(.is-all) > .ch-perm-cmd { max-height: 76px; }
 
 /* ---------- new chat ---------- */
@@ -335,3 +335,35 @@ button.ch-meter { border: 0; background: none; font-family: inherit; cursor: poi
 /* a page the AI made */
 .ch-page { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin: 8px 0; padding: 10px 16px 10px 13px; border-radius: 11px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-strong); text-align: left; } .ch-page:hover:not(:disabled) { background: var(--bg-3); } .ch-page > svg { flex: none; color: var(--accent); }
 .ch-page span { min-width: 0; } .ch-page b, .ch-page small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ch-page b { font-weight: 500; font-size: var(--fs-s); } .ch-page small { color: var(--text-3); font: var(--fs-xs) var(--font-mono); }
+
+/* ---------- the AI asks ---------- */
+.ch-ask { position: relative; z-index: 1; max-width: 780px; margin: 0 auto 8px; padding: 12px 14px; border-radius: 16px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--accent-line), var(--shadow-2); outline: none; animation: ch-ask-in var(--dur-2) var(--ease-out); }
+@keyframes ch-ask-in { from { opacity: 0; transform: translateY(8px); } }
+.ch-ask header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; } .ch-ask-one { color: var(--text-3); font-size: var(--fs-xs); font-weight: 500; }
+.ch-ask-steps { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; } .ch-ask-steps button { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px; border-radius: 99px; color: var(--text-3); font-size: var(--fs-xs); font-weight: 500; } .ch-ask-steps button:hover { color: var(--text-1); } .ch-ask-steps .is-on { background: var(--bg-3); color: var(--text-1); } .ch-ask-steps svg { color: var(--ok); }
+.ch-ask h3 { margin: 8px 2px 10px; font-size: var(--fs); font-weight: 600; line-height: 1.4; text-wrap: pretty; } .ch-ask > p { margin: -6px 2px 8px; font-size: var(--fs-xs); }
+.ch-ask-list { display: flex; flex-direction: column; gap: 5px; max-height: min(340px, 42vh); overflow-y: auto; }
+.ch-ask-opt { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 9px 11px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); text-align: left; font-size: var(--fs-s); transition: background var(--dur-1), box-shadow var(--dur-1); } .ch-ask-opt:hover:not(:disabled) { background: var(--bg-3); }
+.ch-ask-opt.is-on { background: color-mix(in oklab, var(--accent) 13%, transparent); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.ch-ask-opt kbd { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--bg-3); color: var(--text-2); font: 500 11px var(--font-ui); } .ch-ask-opt.is-on kbd { background: var(--accent); color: var(--accent-ink); }
+.ch-ask-opt b { font-weight: 500; line-height: 20px; } .ch-ask-opt small { display: block; margin-top: 1px; color: var(--text-3); font-size: var(--fs-xs); line-height: 1.45; } .ch-ask-opt em { margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: color-mix(in oklab, var(--ok) 16%, transparent); color: var(--ok); font-size: 11px; font-style: normal; font-weight: 500; }
+.ch-ask-opt.is-own { cursor: text; } .ch-ask-opt input { flex: 1; min-width: 0; height: 20px; padding: 0; border: 0; background: none; font-size: inherit; } .ch-ask-opt input:focus-visible { box-shadow: none; } .ch-ask-opt.is-own:focus-within { box-shadow: inset 0 0 0 1px var(--accent-line); }
+.ch-ask footer { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.ch-asked { margin: 8px 0; padding: 0 0 0 14px; border-left: 2px solid var(--line-strong); list-style: none; } .ch-asked li + li { margin-top: 8px; } .ch-asked b { display: block; font-weight: 500; } .ch-asked span { color: var(--text-3); font-size: var(--fs-s); }
+
+/* ---------- the AI's plan ---------- */
+.ch-todo { position: relative; z-index: 1; max-width: 780px; margin: 0 auto 8px; border-radius: 12px; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); font-size: var(--fs-s); }
+.ch-todo > button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 12px; text-align: left; } .ch-todo > button > svg { flex: none; color: var(--text-3); } .ch-todo > button b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } .ch-todo > button span { flex: none; color: var(--text-3); font-size: var(--fs-xs); }
+.ch-todo > button > i { flex: 1; min-width: 30px; height: 3px; margin: 0 4px; border-radius: 3px; background: var(--bg-3); overflow: hidden; } .ch-todo u { display: block; height: 100%; border-radius: inherit; background: var(--ok); transform-origin: left; transition: transform var(--dur-3) var(--ease-out); } .ch-todo [aria-expanded='false'] > svg:last-child { rotate: 180deg; }
+.ch-todo ol { max-height: 188px; margin: 0; padding: 0 12px 10px; overflow-y: auto; list-style: none; } .ch-todo li { display: flex; align-items: flex-start; gap: 9px; padding: 3px 0; line-height: 1.45; } .ch-todo li > :first-child { flex: none; width: 13px; height: 13px; margin-top: 3px; } .ch-todo li > i { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.ch-todo .is-completed { color: var(--text-3); } .ch-todo .is-completed svg { color: var(--ok); } .ch-todo .is-completed span { text-decoration: line-through; text-decoration-color: var(--line-strong); } .ch-todo .is-pending { color: var(--text-2); }
+
+/* ---------- message box, calmer ---------- */
+.ch-box { border-radius: 22px; } .ch-drop { border-radius: 22px; } .ch-box textarea { padding: 16px 20px 8px; } .ch-bar { gap: 2px; padding: 4px 9px 9px; }
+.ch-bar > .ui-iconbtn:first-child { width: 34px; height: 34px; border-radius: 50%; } .ch-goal { padding: 11px 10px 0 20px; } .ch-box > .ch-atts { padding: 14px 18px 0; }
+.ch-tool-btn, .ch-pick { height: 34px; padding: 0 11px; border-radius: 99px; } .ch-pick { padding-left: 7px; gap: 8px; } .ch-pick-think, .ch-pick-duo { padding: 0 10px; } .ch-under .ch-pick { padding-left: 7px; }
+.ch-more { position: relative; padding: 0 10px; } .ch-more.is-open { color: var(--text-1); } .ch-more > i { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ch-tools-in { display: inline-flex; align-items: center; gap: 2px; min-width: 0; animation: ch-tools-in var(--dur-2) var(--ease-out); } @keyframes ch-tools-in { from { opacity: 0; transform: translateX(-6px); } }
+.ch-send { width: 34px; height: 34px; margin-left: 6px; border-radius: 50%; } .ch-who { gap: 10px; } .ch-body { padding-left: 0; }
+.ch-ask { border-radius: 22px; padding: 14px 18px; } .ch-queue, .ch-todo { border-radius: 16px; }
+.ch-ask-next { display: inline-flex; align-items: center; gap: 6px; }

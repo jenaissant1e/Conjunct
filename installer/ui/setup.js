@@ -3,14 +3,9 @@ const $ = id => document.getElementById(id), root = document.documentElement
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let info, step = 'loading'
 
-// The logo is the progress bar: 0 two circles apart, 1 overlapped with the almond between them.
+// The cursor in the logo is the progress bar: 0 a short line, 1 as wide as the prompt.
 let met = 0, want = 0, frame = 0
-function draw() {
-  const d = 150 - 86 * met, disc = x => `M${x - 128} 256a128 128 0 1 1 256 0a128 128 0 1 1-256 0Z`
-  $('discs').setAttribute('d', disc(256 - d) + disc(256 + d))
-  const k = Math.max(0, met * 4 - 3)
-  $('almond').setAttribute('transform', `translate(256 256) scale(${k}) translate(-256 -256)`)
-}
+function draw() { $('bar').setAttribute('width', 20 + 164 * met) }
 function tick() {
   frame = 0
   met += (want - met) * (calm ? 1 : .13)

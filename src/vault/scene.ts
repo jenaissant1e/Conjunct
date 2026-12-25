@@ -1,19 +1,25 @@
-// The 3D memory graph. Everything is instanced: spheres, halos and links are one draw call each, labels are DOM.
+// The Vault as a galaxy: notes are stars, every kind of note is an arm with its own colour and nebula.
+// Everything is instanced: stars, glow, clouds and links are one draw call each, labels are DOM.
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { VaultGraph } from '../lib/types'
-import { type GNode, type Label, Layout, neighbours, nodeSize, placeLabels, rng } from './graph'
+import { type GNode, type Group, groupsOf, type Label, Layout, MISSING_COLOR, neighbours, nodeSize, placeLabels, rng, TAG_COLOR } from './graph'
 
 const FOG = `uniform vec3 uBg; uniform float uNear, uFar; float haze(float d){ return clamp((uFar-d)/(uFar-uNear),0.0,1.0); }`
 const NODE_V = `attribute vec3 aPos,aColor; attribute float aSize,aLit,aHollow; uniform float uScale; varying vec2 vP; varying vec3 vC; varying float vL,vH,vD;
 void main(){ vP=position.xy; vC=aColor; vL=aLit; vH=aHollow; vec4 m=modelViewMatrix*vec4(aPos,1.0); vD=-m.z; vec4 f=projectionMatrix*vec4(m.xy,min(m.z+aSize,-1.0),1.0); m.xy+=position.xy*aSize*uScale; gl_Position=projectionMatrix*m; gl_Position.z=f.z/f.w*gl_Position.w; }`   // depth of the sphere's front, so links end at its edge
-const NODE_F = `${FOG} uniform float uDark; varying vec2 vP; varying vec3 vC; varying float vL,vH,vD;
+const NODE_F = `${FOG} varying vec2 vP; varying vec3 vC; varying float vL,vH,vD;
 void main(){ float r=length(vP), w=fwidth(r); float a=1.0-smoothstep(1.0-w*1.5,1.0,r); a*=mix(1.0,smoothstep(0.62-w,0.62+w,r),vH); if(a<0.02) discard;
- vec3 n=vec3(vP,sqrt(max(0.0,1.0-r*r))); float d=dot(n,normalize(vec3(-0.45,0.7,0.62)))*0.5+0.5;
- vec3 c=vC*mix(0.34,1.06,smoothstep(0.05,0.95,d)); c+=vC*pow(1.0-n.z,3.0)*0.4*uDark; c+=vec3(1.0)*pow(max(0.0,dot(n,normalize(vec3(-0.4,0.62,0.86)))),26.0)*0.3; c=mix(c,vC,vH);
- float f=haze(vD); c=mix(uBg,c,(0.12+0.88*f)*mix(0.16,1.0,min(vL,1.0))); gl_FragColor=vec4(c,a); }`
-const HALO_F = `${FOG} uniform float uGlow,uAdd; varying vec2 vP; varying vec3 vC; varying float vL,vH,vD;
-void main(){ float r=length(vP); if(r>1.0) discard; float a=pow(1.0-r,2.6)*uGlow*vL*vL*(1.0-vH)*haze(vD); gl_FragColor=mix(vec4(vC,a),vec4(vC*a,a),uAdd); }`
+ vec3 c=mix(mix(vec3(1.0),vC,0.12),vC,smoothstep(0.15,1.0,r)); c=mix(c,vC,vH);
+ float f=haze(vD); c=mix(uBg,c,(0.18+0.82*f)*mix(0.14,1.0,min(vL,1.0))); gl_FragColor=vec4(c,a); }`
+const HALO_V = NODE_V.replace('varying float vL,vH,vD;', 'varying float vL,vH,vD,vT; uniform float uTime;').replace('vH=aHollow;', 'vH=aHollow; float ph=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453); vT=0.86+0.14*sin(uTime*(0.7+ph*1.6)+ph*6.283);')
+const HALO_F = `${FOG} uniform float uGlow; varying vec2 vP; varying vec3 vC; varying float vL,vH,vD,vT;
+void main(){ float r=length(vP); if(r>1.0) discard; float e=1.0-r; float g=pow(e,3.2)+0.55*pow(e,9.0)*2.0; vec2 q=abs(vP); float s=(exp(-q.x*58.0)+exp(-q.y*58.0))*pow(e,2.2)*0.55;
+ float a=(g+s*vT)*uGlow*vT*vL*vL*(1.0-vH*0.75)*(0.2+0.8*haze(vD)); gl_FragColor=vec4(mix(vC,vec3(1.0),pow(e,8.0)*0.6)*a,a); }`
+const CLOUD_V = `attribute vec3 aPos,aColor; attribute float aSize; varying vec2 vP; varying vec3 vC; varying float vS; void main(){ vP=position.xy; vC=aColor; vS=float(gl_InstanceID)*7.31; vec4 m=modelViewMatrix*vec4(aPos,1.0); m.xy+=position.xy*aSize; gl_Position=projectionMatrix*m; }`
+const CLOUD_F = `uniform float uTime,uCloud; varying vec2 vP; varying vec3 vC; varying float vS;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+void main(){ float r=length(vP); if(r>1.0) discard; vec2 p=vP*2.1+vS; float t=uTime*0.012; float c=n(p+t)*0.55+n(p*2.3-t)*0.3+n(p*5.1+t)*0.15; float a=pow(1.0-r,1.7)*smoothstep(0.22,0.85,c)*uCloud; gl_FragColor=vec4(vC*a,a); }`
 const LINK_V = `attribute vec3 aA,aB,aCa,aCb; attribute float aLit; uniform vec2 uView; uniform float uPx; varying vec3 vC; varying float vL,vD,vS;
 vec3 at(float t){ vec3 d=aB-aA; vec3 u=cross(d,vec3(0.21,0.93,0.3)); float l=length(d); vec3 m=(aA+aB)*0.5+normalize(u+vec3(1e-4))*l*0.11; float k=1.0-t; return aA*k*k+m*2.0*k*t+aB*t*t; }
 void main(){ float t=position.x; vec4 m=modelViewMatrix*vec4(at(t),1.0); vec4 p=projectionMatrix*m; vec4 q=projectionMatrix*modelViewMatrix*vec4(at(t+0.01),1.0);
@@ -26,18 +32,9 @@ const DOT_F = `${FOG} uniform float uAlpha; varying float vD; varying vec3 vC; v
 const RING_F = `varying vec2 vP; varying vec3 vC; varying float vL,vH,vD; void main(){ float r=length(vP), w=fwidth(r); float a=smoothstep(0.91-w,0.91+w,r)*(1.0-smoothstep(0.965-w,0.965+w,r)); if(a<0.01) discard; gl_FragColor=vec4(vC,a*vL); }`
 
 type RGB = [number, number, number]
-interface Palette { bg: RGB; you: RGB; ai: RGB; tag: RGB; missing: RGB; accent: RGB; dark: boolean }
-/** Resolves any CSS colour (tokens, color-mix) to sRGB by letting the browser paint it. */
-function readPalette(host: HTMLElement): Palette {
-  const probe = document.createElement('span'); probe.style.display = 'none'; host.appendChild(probe)
-  const cv = document.createElement('canvas'); cv.width = cv.height = 1
-  const g = cv.getContext('2d', { willReadFrequently: true })!
-  const get = (v: string): RGB => { probe.style.color = `var(${v})`; g.clearRect(0, 0, 1, 1); g.fillStyle = getComputedStyle(probe).color; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255] }
-  const bg = get('--vt-space')
-  const p = { bg, you: get('--vt-you'), ai: get('--vt-ai'), tag: get('--vt-quiet'), missing: get('--text-3'), accent: get('--accent'), dark: bg[0] * 0.3 + bg[1] * 0.6 + bg[2] * 0.1 < 0.5 }
-  probe.remove()
-  return p
-}
+const rgb = (hex: string): RGB => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as RGB
+/** Space is dark in every theme, so a star's colour always means the same. Also set in vault.css. */
+const SPACE = rgb('#05060d'), CORE = rgb('#ffdca8'), TAG = rgb(TAG_COLOR), MISSING = rgb(MISSING_COLOR), SPARK = rgb('#ffffff'), CLOUDS = 12
 const curve = (o: THREE.Vector3, p: Float32Array, a: number, b: number, t: number) => { // same curve as LINK_V
   const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2], bx = p[b * 3], by = p[b * 3 + 1], bz = p[b * 3 + 2], dx = bx - ax, dy = by - ay, dz = bz - az
   const ux = dy * 0.3 - dz * 0.93, uy = dz * 0.21 - dx * 0.3, uz = dx * 0.93 - dy * 0.21, s = (Math.hypot(dx, dy, dz) * 0.11) / (Math.hypot(ux, uy, uz) || 1), k = 1 - t, m = 2 * k * t
@@ -52,14 +49,15 @@ export class GraphScene {
   private fog = { uBg: { value: new THREE.Color() }, uNear: { value: 1 }, uFar: { value: 1000 } }; private px = { value: 1 }; private view = { value: new THREE.Vector2(1, 1) }
   private quad = new THREE.PlaneGeometry(2, 2); private strip: THREE.BufferGeometry
   private nodeGeo = new THREE.InstancedBufferGeometry(); private linkGeo = new THREE.InstancedBufferGeometry()
-  private nodeMat: THREE.ShaderMaterial; private haloMat: THREE.ShaderMaterial; private linkMat: THREE.ShaderMaterial; private sparkMat: THREE.ShaderMaterial; private dustMat: THREE.ShaderMaterial; private ringMat: THREE.ShaderMaterial
+  private nodeMat: THREE.ShaderMaterial; private haloMat: THREE.ShaderMaterial; private linkMat: THREE.ShaderMaterial; private sparkMat: THREE.ShaderMaterial; private dustMat: THREE.ShaderMaterial; private ringMat: THREE.ShaderMaterial; private cloudMat: THREE.ShaderMaterial; private cloudGeo = new THREE.InstancedBufferGeometry(); private time = { value: 0 }; private dust: THREE.Points
+  private groups: Group[] = []; private of = new Map<string, Group>(); private tones = new Map<string, RGB>(); private ambient = 0
   private sparkGeo = new THREE.BufferGeometry(); private dustGeo = new THREE.BufferGeometry(); private ringGeo = new THREE.InstancedBufferGeometry(); private ring: THREE.Mesh; private sparks: THREE.Points
   private nodes: GNode[] = []; private index = new Map<string, number>(); private near = new Map<string, Set<string>>(); private pairs: [number, number][] = []; private layout: Layout | null = null
   private sizes = new Float32Array(0); private lit = new Float32Array(0); private birth = new Float32Array(0); private widths = new Float32Array(0)
   private sx = new Float32Array(0); private sy = new Float32Array(0); private sr = new Float32Array(0); private sd = new Float32Array(0)
   private labelBox = document.createElement('div'); private labels: { el: HTMLDivElement; i: number }[] = []; private shown = new Set<string>(); private measure = document.createElement('canvas').getContext('2d')!
-  private palette!: Palette; private hover = -1; private selected: string | null = null; private pointer: { x: number; y: number } | null = null; private down: { x: number; y: number } | null = null; private last = { id: '', t: 0 }
-  private fly: { t: number; from: THREE.Vector3; look: THREE.Vector3; dir: THREE.Vector3; dist: number; id: string | null } | null = null
+  private hover = -1; private selected: string | null = null; private pointer: { x: number; y: number } | null = null; private down: { x: number; y: number } | null = null; private last = { id: '', t: 0 }
+  private fly: { t: number; from: THREE.Vector3; look: THREE.Vector3; dir: THREE.Vector3; dist: number; id: string | null; to?: THREE.Vector3 } | null = null
   private inset = 0; private insetNow = 0; private raf = 0; private clock = 0; private before = 0; private dirty = 2; private touched = -1e9; private born = false; private framed = false; private auto = true; private reduced = false; private inside = false; private onScreen = true; private w = 1; private h = 1; private radius = 200
   private off: (() => void)[] = []
   /** Milliseconds of script per frame, newest last. Read by the performance check. */
@@ -75,25 +73,29 @@ export class GraphScene {
     this.controls = new OrbitControls(this.camera, cv)
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.07, rotateSpeed: 0.62, zoomSpeed: 0.9, panSpeed: 0.7, autoRotateSpeed: 0.32, minDistance: 24 })
     const mat = (v: string, f: string, u: Record<string, THREE.IUniform>, o: THREE.ShaderMaterialParameters = {}) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { ...this.fog, uPx: this.px, uView: this.view, ...u }, depthWrite: false, transparent: true, ...o })
-    this.nodeMat = mat(NODE_V, NODE_F, { uScale: { value: 1 }, uDark: { value: 1 } }, { transparent: false, depthWrite: true, alphaToCoverage: true })
-    this.haloMat = mat(NODE_V, HALO_F, { uScale: { value: 4.6 }, uGlow: { value: 0.5 }, uAdd: { value: 1 } })
-    this.linkMat = mat(LINK_V, LINK_F, { uInk: { value: 0.3 } }, { side: THREE.DoubleSide })
+    this.nodeMat = mat(NODE_V, NODE_F, { uScale: { value: 1 } }, { transparent: false, depthWrite: true, alphaToCoverage: true })
+    const add2 = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor } as const
+    this.haloMat = mat(HALO_V, HALO_F, { uScale: { value: 8.5 }, uGlow: { value: 0.62 }, uTime: this.time }, add2)
+    this.cloudMat = mat(CLOUD_V, CLOUD_F, { uTime: this.time, uCloud: { value: 0.36 } }, { ...add2, depthTest: false })
+    this.linkMat = mat(LINK_V, LINK_F, { uInk: { value: 0.26 } }, { side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
     this.sparkMat = mat(DOT_V, DOT_F, { uColor: { value: new THREE.Color() }, uAlpha: { value: 1 } })
     this.dustMat = mat(DOT_V, DOT_F, { uColor: { value: new THREE.Color() }, uAlpha: { value: 0.3 } })
     this.ringMat = mat(NODE_V, RING_F, { uScale: { value: 1 } }, { depthTest: false })
     const seg = 14, v: number[] = [], ix: number[] = []
     for (let i = 0; i <= seg; i++) { v.push(i / seg, -1, 0, i / seg, 1, 0); if (i < seg) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
     this.strip = new THREE.BufferGeometry(); this.strip.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); this.strip.setIndex(ix)
-    this.nodeGeo.setAttribute('position', this.quad.getAttribute('position')); this.nodeGeo.setIndex(this.quad.index); this.ringGeo.setAttribute('position', this.quad.getAttribute('position')); this.ringGeo.setIndex(this.quad.index)
+    this.nodeGeo.setAttribute('position', this.quad.getAttribute('position')); this.nodeGeo.setIndex(this.quad.index); this.ringGeo.setAttribute('position', this.quad.getAttribute('position')); this.ringGeo.setIndex(this.quad.index); this.cloudGeo.setAttribute('position', this.quad.getAttribute('position')); this.cloudGeo.setIndex(this.quad.index)
+    for (const [n, s] of [['aPos', 3], ['aColor', 3], ['aSize', 1]] as const) this.cloudGeo.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(s * CLOUDS), s))
+    this.cloudGeo.instanceCount = 0
     this.linkGeo.setAttribute('position', this.strip.getAttribute('position')); this.linkGeo.setIndex(this.strip.index)
     for (const [n, s] of [['aPos', 3], ['aColor', 3], ['aSize', 1], ['aLit', 1], ['aHollow', 1]] as const) this.ringGeo.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(s), s))
     this.ringGeo.instanceCount = 1
     this.sparkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARKS * 3), 3)); this.sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(SPARKS).fill(1.5), 1))
-    const r = rng(77), dust = new Float32Array(420 * 3), ds = new Float32Array(420)
-    for (let i = 0; i < 420; i++) { const u = r() * 2 - 1, a = r() * 6.283, d = 0.7 + r() * 2.1, k = Math.sqrt(1 - u * u); dust.set([d * k * Math.cos(a), d * u, d * k * Math.sin(a)], i * 3); ds[i] = 0.7 + r() * 1.5 }
+    const r = rng(77), dust = new Float32Array(1800 * 3), ds = new Float32Array(1800)
+    for (let i = 0; i < 1800; i++) { const u = r() * 2 - 1, a = r() * 6.283, d = 0.9 + r() * 3.4, k = Math.sqrt(1 - u * u); dust.set([d * k * Math.cos(a), d * u, d * k * Math.sin(a)], i * 3); ds[i] = r() < 0.06 ? 8 : 2 + r() * 3.4 }
     this.dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3)); this.dustGeo.setAttribute('aSize', new THREE.BufferAttribute(ds, 1))
     const add = (o: THREE.Object3D, order: number) => { o.frustumCulled = false; o.renderOrder = order; this.scene.add(o); return o }
-    add(new THREE.Points(this.dustGeo, this.dustMat), 0); add(new THREE.Mesh(this.nodeGeo, this.nodeMat), 1); add(new THREE.Mesh(this.linkGeo, this.linkMat), 2); add(new THREE.Mesh(this.nodeGeo, this.haloMat), 3)
+    this.dust = add(new THREE.Points(this.dustGeo, this.dustMat), 0) as THREE.Points; add(new THREE.Mesh(this.cloudGeo, this.cloudMat), 0); add(new THREE.Mesh(this.nodeGeo, this.nodeMat), 1); add(new THREE.Mesh(this.linkGeo, this.linkMat), 2); add(new THREE.Mesh(this.nodeGeo, this.haloMat), 3)
     this.sparks = add(new THREE.Points(this.sparkGeo, this.sparkMat), 4) as THREE.Points; this.ring = add(new THREE.Mesh(this.ringGeo, this.ringMat), 5) as THREE.Mesh; this.ring.visible = this.sparks.visible = false
     this.listen(cv)
     this.recolor(); this.resize()
@@ -126,8 +128,7 @@ export class GraphScene {
     on(window, 'focus', () => this.wake()); on(window, 'blur', () => this.wake()); on(document, 'visibilitychange', () => this.wake())
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host)
     const io = new IntersectionObserver(e => { this.onScreen = e[e.length - 1].isIntersecting; this.wake() }); io.observe(this.host)
-    const mo = new MutationObserver(() => this.recolor()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
-    this.off.push(() => ro.disconnect(), () => io.disconnect(), () => mo.disconnect())
+    this.off.push(() => ro.disconnect(), () => io.disconnect())
   }
   private touch() { this.auto = false; this.touched = performance.now(); this.wake() }
   private resize() {
@@ -137,18 +138,35 @@ export class GraphScene {
     this.project(); this.paintOnce()
   }
   private project() { this.camera.setViewOffset(this.w, this.h, this.insetNow / 2, 0, this.w, this.h); this.camera.updateProjectionMatrix() }
-  /** Re-reads the theme tokens. */
-  recolor() {
-    const p = (this.palette = readPalette(this.host)), c = this.fog.uBg.value
-    c.setRGB(...p.bg, THREE.LinearSRGBColorSpace); this.renderer.setClearColor(c, 1)
-    for (const m of [this.sparkMat, this.dustMat]) (m.uniforms.uColor.value as THREE.Color).setRGB(...(m === this.dustMat ? p.missing : p.accent), THREE.LinearSRGBColorSpace)
-    this.nodeMat.uniforms.uDark.value = p.dark ? 1 : 0; this.haloMat.uniforms.uGlow.value = p.dark ? 0.34 : 0.2; this.haloMat.uniforms.uAdd.value = p.dark ? 1 : 0
-    this.haloMat.blending = p.dark ? THREE.CustomBlending : THREE.NormalBlending; this.haloMat.blendSrc = THREE.OneFactor; this.haloMat.blendDst = THREE.OneFactor
-    this.linkMat.uniforms.uInk.value = p.dark ? 0.24 : 0.36; this.dustMat.uniforms.uAlpha.value = p.dark ? 0.34 : 0.22
-    ;(this.ringGeo.getAttribute('aColor') as THREE.InstancedBufferAttribute).set(p.accent).needsUpdate = true
+  private recolor() {
+    const c = this.fog.uBg.value
+    c.setRGB(...SPACE, THREE.LinearSRGBColorSpace); this.renderer.setClearColor(c, 1)
+    ;(this.sparkMat.uniforms.uColor.value as THREE.Color).setRGB(...SPARK, THREE.LinearSRGBColorSpace); (this.dustMat.uniforms.uColor.value as THREE.Color).setRGB(...TAG, THREE.LinearSRGBColorSpace); this.dustMat.uniforms.uAlpha.value = 0.55
+    ;(this.ringGeo.getAttribute('aColor') as THREE.InstancedBufferAttribute).set(SPARK).needsUpdate = true
     this.paint(); this.paintOnce()
   }
-  private tone(n: GNode): RGB { const p = this.palette; return n.kind === 'tag' ? p.tag : n.kind === 'missing' ? p.missing : n.author === 'ai' ? p.ai : p.you }
+  private tone(n: GNode): RGB { return n.kind === 'tag' ? TAG : n.kind === 'missing' ? MISSING : this.tones.get(this.of.get(n.id)?.key ?? '') ?? TAG }
+  /** One cloud per kind around its stars, and a warm one in the middle. */
+  private clouds() {
+    const p = this.layout!.pos, at = new Map(this.groups.map((g, i) => [g.key, { i, x: 0, y: 0, z: 0, n: 0, far: 0 }])), place = (n: GNode) => at.get(this.of.get(n.id)?.key ?? '')
+    this.nodes.forEach((n, i) => { const c = place(n); if (c) { c.x += p[i * 3]; c.y += p[i * 3 + 1]; c.z += p[i * 3 + 2]; c.n++ } })
+    for (const c of at.values()) if (c.n) { c.x /= c.n; c.y /= c.n; c.z /= c.n }
+    this.nodes.forEach((n, i) => { const c = place(n); if (c) c.far += Math.hypot(p[i * 3] - c.x, p[i * 3 + 1] - c.y, p[i * 3 + 2] - c.z) / c.n })
+    const get = (k: string) => this.cloudGeo.getAttribute(k) as THREE.InstancedBufferAttribute, pos = get('aPos'), col = get('aColor'), size = get('aSize')
+    let k = 0
+    for (const g of this.groups) { const c = at.get(g.key)!; if (!c.n || k >= CLOUDS - 1) continue; pos.setXYZ(k, c.x, c.y, c.z); col.set(this.tones.get(g.key)!, k * 3); size.setX(k++, c.far * 1.9 + 60) }
+    pos.setXYZ(k, 0, 0, 0); col.set(CORE, k * 3); size.setX(k++, this.radius * 0.7)
+    this.cloudGeo.instanceCount = this.nodes.length ? k : 0; pos.needsUpdate = col.needsUpdate = size.needsUpdate = true
+  }
+  /** Flies to one kind of note. */
+  visit(key: string) {
+    const own = this.nodes.map((n, i) => (this.of.get(n.id)?.key === key ? i : -1)).filter(i => i >= 0), p = this.layout?.pos
+    if (!own.length || !p) return
+    const c = new THREE.Vector3(); for (const i of own) c.add(new THREE.Vector3().fromArray(p, i * 3)); c.divideScalar(own.length)
+    const far = Math.max(...own.map(i => c.distanceTo(new THREE.Vector3().fromArray(p, i * 3))))
+    this.selected = null; this.touched = performance.now(); this.auto = false
+    this.go(null, this.camera.position.clone().sub(this.controls.target).normalize(), Math.max(120, far * 2.9), true, c)
+  }
   private paint() {
     const c = this.nodeGeo.getAttribute('aColor') as THREE.InstancedBufferAttribute | undefined
     if (!c || c.count !== this.nodes.length) return
@@ -166,7 +184,9 @@ export class GraphScene {
     const n = g.nodes.length, first = !this.born
     this.nodes = g.nodes; this.index = new Map(g.nodes.map((x, i) => [x.id, i])); this.near = neighbours(g); this.hover = -1
     this.pairs = g.links.flatMap(l => { const a = this.index.get(l.source), b = this.index.get(l.target); return a === undefined || b === undefined || a === b ? [] : [[a, b] as [number, number]] })
-    this.layout = new Layout(g.nodes, g.links, old.size ? old : undefined)
+    const kinds = groupsOf(g); this.groups = kinds.list; this.of = kinds.of; this.tones = new Map(kinds.list.map(x => [x.key, rgb(x.color)]))
+    const arm = new Map(kinds.list.map((x, i) => [x.key, i]))
+    this.layout = new Layout(g.nodes, g.links, old.size ? old : undefined, id => arm.get(this.of.get(id)?.key ?? '') ?? -1, kinds.list.length)
     if (!old.size) { const t = performance.now(); while (this.layout.alpha > (this.reduced ? 0.012 : 0.22) && performance.now() - t < 320) this.layout.step() }
     if (this.reduced) { const t = performance.now(); while (!this.layout.settled && performance.now() - t < 500) this.layout.step() }
     this.sizes = Float32Array.from(g.nodes, nodeSize); this.lit = Float32Array.from(g.nodes, x => oldLit.get(x.id) ?? 0.5)
@@ -195,13 +215,14 @@ export class GraphScene {
     for (let i = 0; i < this.pairs.length; i++) { const s = this.pairs[i][0] * 3, t = this.pairs[i][1] * 3; for (let k = 0; k < 3; k++) { a.array[i * 3 + k] = p[s + k]; b.array[i * 3 + k] = p[t + k] } }
     a.needsUpdate = b.needsUpdate = true
     this.radius += (this.layout.radius() - this.radius) * (this.dirty > 1 ? 1 : 0.1); this.controls.maxDistance = Math.max(600, this.radius * 6)
+    this.clouds()
   }
   private fit() { return (this.radius * 1.24) / Math.tan((this.camera.fov * Math.PI) / 360) / Math.min(1, this.w / this.h) }
   /** Shows the whole graph. */
   frame(animate = true) {
     if (this.layout) this.radius = this.layout.radius()
     this.auto = true
-    const dist = this.fit(), dir = animate ? this.camera.position.clone().sub(this.controls.target).normalize() : new THREE.Vector3(0.42, 0.3, 0.86).normalize()
+    const dist = this.fit(), dir = animate ? this.camera.position.clone().sub(this.controls.target).normalize() : new THREE.Vector3(0.34, 0.66, 0.78).normalize()
     this.go(null, dir, dist, animate)
   }
   /** Highlights a node; `fly` also moves the camera to it. */
@@ -212,14 +233,14 @@ export class GraphScene {
       this.go(this.selected, this.camera.position.clone().sub(this.controls.target).normalize(), Math.max(80 + this.sizes[i] * 6, Math.min(300, mid * 2.5)), true) }
     this.wake()
   }
-  private go(id: string | null, dir: THREE.Vector3, dist: number, animate: boolean) {
-    this.fly = { t: animate && !this.reduced ? 0 : 1, from: this.camera.position.clone(), look: this.controls.target.clone(), dir, dist, id }
+  private go(id: string | null, dir: THREE.Vector3, dist: number, animate: boolean, to?: THREE.Vector3) {
+    this.fly = { t: animate && !this.reduced ? 0 : 1, from: this.camera.position.clone(), look: this.controls.target.clone(), dir, dist, id, to }
     if (this.fly.t === 1) this.move(0)
     this.dirty = 2; this.wake()
   }
   private move(dt: number) {
     const f = this.fly!; f.t = Math.min(1, f.t + dt / 950)
-    const k = f.t < 0.5 ? 4 * f.t ** 3 : 1 - Math.pow(-2 * f.t + 2, 3) / 2, to = new THREE.Vector3(), i = f.id ? this.index.get(f.id) : undefined
+    const k = f.t < 0.5 ? 4 * f.t ** 3 : 1 - Math.pow(-2 * f.t + 2, 3) / 2, to = f.to?.clone() ?? new THREE.Vector3(), i = f.id ? this.index.get(f.id) : undefined
     if (i !== undefined) to.fromArray(this.layout!.pos, i * 3)
     this.controls.target.lerpVectors(f.look, to, k); this.camera.position.lerpVectors(f.from, to.clone().addScaledVector(f.dir, f.dist), k)
     if (f.t >= 1) this.fly = null
@@ -241,16 +262,18 @@ export class GraphScene {
     if (lay && !lay.settled) { const t0 = performance.now(); let k = 0; do lay.step(); while (!lay.settled && ++k < 2 && performance.now() - t0 < 3); this.moved(); busy = true; if (this.auto && !this.fly) { const o = this.camera.position.clone().sub(this.controls.target), d = o.length(); this.camera.position.copy(this.controls.target).addScaledVector(o, (d + (this.fit() - d) * 0.08) / d) } }
     if (this.fly) { this.move(dt); busy = true }
     if (Math.abs(this.inset - this.insetNow) > 0.5) { this.insetNow = this.reduced ? this.inset : this.insetNow + (this.inset - this.insetNow) * Math.min(1, dt / 130); this.project(); busy = true }
-    this.controls.autoRotate = !this.reduced && !this.selected && this.hover < 0 && !this.down && t - this.touched > 25000
+    this.controls.autoRotate = !this.reduced && !this.selected && this.hover < 0 && !this.down && t - this.touched > 6000
     if (this.controls.update(dt / 1000)) busy = true
     const h = this.pointer && !this.down ? this.pick(this.pointer) : -1
     if (h !== this.hover) { this.hover = h; busy = true; this.renderer.domElement.style.cursor = h < 0 ? '' : 'pointer' }
     if (this.glow(dt)) busy = true
     if (this.flow()) busy = true
+    // Twinkling and drifting clouds: 30 pictures a second are plenty when nothing else moves.
+    if (!this.reduced) { this.time.value = this.clock / 1000; this.ambient += dt; if (this.ambient > 32) { this.ambient = 0; busy = true } }
     if (busy) {
       const d = this.camera.position.distanceTo(this.controls.target)
       this.fog.uNear.value = Math.max(1, d - this.radius * 0.75); this.fog.uFar.value = d + this.radius * 1.55
-      this.scene.children[0].scale.setScalar(this.radius)
+      this.dust.scale.setScalar(this.radius)
       this.camera.updateMatrixWorld(); this.locate(); this.name()
       this.renderer.render(this.scene, this.camera)
       this.dirty = 0
@@ -330,8 +353,8 @@ export class GraphScene {
   dispose() {
     cancelAnimationFrame(this.raf); this.raf = 0; this.onScreen = false
     this.off.forEach(f => f()); this.controls.dispose()
-    for (const g of [this.quad, this.strip, this.nodeGeo, this.linkGeo, this.sparkGeo, this.dustGeo, this.ringGeo]) g.dispose()
-    for (const m of [this.nodeMat, this.haloMat, this.linkMat, this.sparkMat, this.dustMat, this.ringMat]) m.dispose()
+    for (const g of [this.quad, this.strip, this.nodeGeo, this.linkGeo, this.sparkGeo, this.dustGeo, this.ringGeo, this.cloudGeo]) g.dispose()
+    for (const m of [this.nodeMat, this.haloMat, this.linkMat, this.sparkMat, this.dustMat, this.ringMat, this.cloudMat]) m.dispose()
     this.scene.clear(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.renderer.domElement.remove(); this.labelBox.remove()
   }
 }

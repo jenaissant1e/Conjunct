@@ -110,11 +110,12 @@
 .sh-grip:hover::after, .sh-grip:focus-visible::after, .ui-resize-x .sh-grip::after { opacity: .75; }
 .sh-grip:focus-visible { box-shadow: none; }
 /* Low windows: the tools become one row of icons so the sessions keep their space. */
+/* Tools are one row of icons; their names are in the tooltips. */
+.sh-low nav[aria-label='Tools'] { flex-direction: row; justify-content: space-between; padding: 2px 0 4px; }
+nav[aria-label='Tools'] .sh-nav-item { flex: 1; max-width: 56px; padding: 0; height: 34px; justify-content: center; }
+nav[aria-label='Tools'] .sh-nav-item span, nav[aria-label='Tools'] .sh-nav-more { display: none; }
+nav[aria-label='Tools'] .sh-nav-item .sh-ask { position: absolute; top: 5px; right: calc(50% - 13px); width: 6px; height: 6px; }
 @media (max-height: 760px) {
-  .sh-nav { flex-direction: row; justify-content: space-between; }
-  .sh-nav-item { padding: 0; width: 32px; height: 32px; justify-content: center; }
-  .sh-nav-item span, .sh-nav-more { display: none; }
-  .sh-nav-item .sh-ask { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; }
 }
 
 /* ---------- palette ---------- */
@@ -343,3 +344,9 @@
 /* ---- diagnostics (development builds only) ---- */
 .sh-diag { position: fixed; right: 12px; bottom: 12px; z-index: var(--z-toast); padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; pointer-events: none; }
 .sh-diag th { padding-right: 16px; text-align: left; font-weight: 400; color: var(--text-2); } .sh-diag td { text-align: right; }
+
+/* agents under the conversation that started them */
+.sh-helpers { position: relative; margin: 1px 0 5px 21px; padding-left: 9px; } .sh-helpers::before { content: ''; position: absolute; left: 0; top: 2px; bottom: 5px; width: 1px; background: var(--line-strong); }
+.sh-helper { display: flex; align-items: center; gap: 8px; width: 100%; height: 26px; padding: 0 8px; border-radius: 7px; color: var(--text-2); font-size: var(--fs-xs); text-align: left; } .sh-helper:hover { background: var(--bg-1); color: var(--text-1); } .sh-helper.is-active { background: var(--bg-2); color: var(--text-1); } [data-theme='daylight'] .sh-helper:not(.is-active):hover { background: var(--bg-3); }
+.sh-helper > :first-child { flex: none; } .sh-helper span { flex: none; max-width: 52%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; } .sh-helper small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: 11px; text-align: right; } .sh-helper-more { display: block; padding: 3px 8px; color: var(--text-3); font-size: 11px; }
+.hp-dot { flex: none; display: block; width: 7px; height: 7px; margin: 0 2.5px; border-radius: 50%; background: var(--text-3); } .hp-dot.is-done { background: var(--ok); } .hp-dot.is-failed { background: var(--bad); } .hp-dot.is-waiting { background: var(--warn); }

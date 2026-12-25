@@ -252,7 +252,7 @@ pub fn boot(app: &AppHandle) {
             codex::sweep();
             for p in ["antigravity", "opencode"] {
                 let old = slot(p).1.lock().await.as_ref().is_some_and(|c| now_ms() - c.last_used.load(SeqCst) > IDLE_MS);
-                if old {
+                if old && !(p == "antigravity" && blocking(|| Ok(crate::helpers::swarm_active())).await.unwrap_or(false)) {
                     stop_idle(p).await;
                 }
             }
@@ -1026,9 +1026,12 @@ const PLAN: &str = "Answer questions normally. When asked for changes, don't try
 /// How a page an AI made gets on screen. Read by `previews` in src/chat/preview.ts.
 const SHOW: &str = "To show the user a web page you made or a dev server that is running, end your reply with a fenced block that has the language vision-preview and holds one line: the path of the .html file in the project, or the http://localhost address. Conjunct then opens it in Eye, its built-in browser, beside the chat. Never open pages with a command (start, Start-Process, Invoke-Item, explorer) or in Edge, Chrome or another browser, and don't ask the user to do so.";
 
+/// How an AI asks the user to choose. Read by `questionsIn` in src/chat/logic/questions.ts.
+const ASK: &str = "When you need the user to decide something before you can go on, don't write the choices as a list and don't use a question tool. End your reply with a fenced block that has the language vision-questions and holds JSON like {\"questions\":[{\"header\":\"Stack\",\"question\":\"Which stack should I use?\",\"multiple\":false,\"options\":[{\"label\":\"Plain HTML\",\"description\":\"No build step\",\"recommended\":true},{\"label\":\"React\",\"description\":\"For larger apps\"}]}]}. Conjunct shows it as cards to click, always adds a field for an own answer, and sends the answers as the next message. At most 4 questions with 2 to 5 short options each. Ask only what you can't sensibly decide yourself, and stop after the block.";
+
 fn space_note(job: &Job) -> String {
     let note = limits_note(job);
-    if job.session.meta.space == Space::Code && job.session.meta.access != Access::Read { [note.as_str(), SHOW].join("\n\n").trim().into() } else { note }
+    if job.session.meta.space == Space::Code && job.session.meta.access != Access::Read { [note.as_str(), SHOW, ASK].join("\n\n").trim().into() } else { [note.as_str(), ASK].join("\n\n").trim().into() }
 }
 
 fn limits_note(job: &Job) -> String {

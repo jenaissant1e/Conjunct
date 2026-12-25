@@ -29,9 +29,9 @@ export type Tab =
   | { kind: 'review' | 'artifact'; id: string }
   | { kind: Fixed }
 /** Tabs there is one of. */
-export type Fixed = 'files' | 'changes' | 'terminal' | 'board' | 'preview' | 'eye' | 'side' | 'running' | 'artifacts'
-const FIXED: Record<Fixed, string> = { files: 'Files', changes: 'Changes', terminal: 'Terminal', board: 'Tasks board', preview: 'Preview', eye: 'Eye', side: 'Side chat', running: 'Background tasks', artifacts: 'Artifacts' }
-export const FILES = 'vision:files', CHANGES = 'vision:changes', TERMINAL = 'vision:terminal', BOARD = 'vision:board', PREVIEW = 'vision:preview', EYE = 'vision:eye', SIDE = 'vision:side', RUNNING = 'vision:running', ARTIFACTS = 'vision:artifacts'
+export type Fixed = 'files' | 'changes' | 'terminal' | 'board' | 'preview' | 'eye' | 'side' | 'running' | 'agents' | 'artifacts'
+const FIXED: Record<Fixed, string> = { files: 'Files', changes: 'Changes', terminal: 'Terminal', board: 'Tasks board', preview: 'Preview', eye: 'Eye', side: 'Side chat', running: 'Background tasks', agents: 'Agents', artifacts: 'Artifacts' }
+export const FILES = 'vision:files', CHANGES = 'vision:changes', TERMINAL = 'vision:terminal', BOARD = 'vision:board', PREVIEW = 'vision:preview', EYE = 'vision:eye', SIDE = 'vision:side', RUNNING = 'vision:running', AGENTS = 'vision:agents', ARTIFACTS = 'vision:artifacts'
 const REVIEW = 'vision:review:', ARTIFACT = 'vision:artifact:'
 export const reviewTab = (checkpoint: string) => REVIEW + checkpoint
 export const artifactTab = (id: string) => ARTIFACT + id
@@ -45,7 +45,7 @@ export function parseTab(id: string): Tab {
   return m ? { kind: 'diff', staged: m[1] === 'staged', rel: m[2] } : { kind: 'file', path: id }
 }
 /** Chat has no file access, so only these can open beside a chat. */
-export const inChat = (id: string) => ['eye', 'side', 'running', 'artifacts', 'artifact'].includes(parseTab(id).kind)
+export const inChat = (id: string) => ['eye', 'side', 'running', 'agents', 'artifacts', 'artifact'].includes(parseTab(id).kind)
 export const addTab = (tabs: string[], id: string) => (tabs.includes(id) ? tabs : [...tabs, id])
 /** Closing the tab in front shows its neighbour: the next one, or the one before at the end. */
 export function dropTab(tabs: string[], active: string | null, id: string): { tabs: string[]; active: string | null } {

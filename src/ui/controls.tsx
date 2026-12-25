@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { motion } from 'motion/react'
 import { Check, ChevronDown, UserRound } from 'lucide-react'
-import { logo } from '../lib/brand'
+import { BRAND, logo } from '../lib/brand'
 import { useStore } from '../lib/store'
 import type { Brand } from '../lib/types'
 import { Popover, Tooltip } from './overlay'
@@ -50,6 +50,11 @@ export function Segmented<V extends string>({ value, options, onChange, label, i
 const MONO = new Set<Brand>(['openai', 'grok', 'longcat', 'opencode', 'xiaomimimo', 'zai', 'kimi', 'codex', 'api'])
 export function Logo({ brand, size = 16, className }: { brand: Brand; size?: number; className?: string }) {
   return <img src={logo(brand)} alt="" width={size} height={size} draggable={false} className={cx('ui-logo', MONO.has(brand) && 'is-mono', className)} />
+}
+
+/** A logo on a soft tile in the company's own colour. */
+export function LogoTile({ brand, size = 26 }: { brand: Brand; size?: number }) {
+  return <span className="ui-logotile" style={{ width: size, height: size, '--tile': BRAND[brand]?.accent } as CSSProperties}><Logo brand={brand} size={Math.round(size * .6)} /></span>
 }
 
 type FieldBase = { label?: string; hint?: ReactNode; error?: string; icon?: ReactNode }

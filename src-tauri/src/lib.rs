@@ -16,6 +16,8 @@ mod preview;
 mod pty;
 mod store;
 mod transfer;
+mod github;
+mod helpers;
 mod release;
 mod site;
 mod updater;
@@ -200,7 +202,15 @@ pub fn run() {
             store::settings_set,
             store::usage_stats,
             store::profile_card_save,
+            store::profile_video_save,
+            helpers::helpers_list,
+            helpers::helper_log,
             site::site_show,
+            github::github_find,
+            github::github_can_sign_in,
+            github::github_sign_in,
+            github::github_sign_in_stop,
+            github::github_sign_in_wait,
             release::release_check,
             release::release_install,
             updater::app_info,

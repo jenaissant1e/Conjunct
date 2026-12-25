@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import { useStore } from '../lib/store'
 import type { Message, PermissionRequest } from '../lib/types'
-import { Button, Logo } from '../ui'
+import { Button, LogoTile } from '../ui'
 import { copyText } from './local'
 import { textOf } from './logic/parts'
 import { AssistantBody, AttachmentView, ErrorNote, Facts, Waiting } from './MessageView'
@@ -20,7 +20,7 @@ export function Row({ m, onRetry }: { m: Message; onRetry?: () => void }) {
   if (m.role === 'user') return <article className="ch-msg is-user" aria-label="You"><div className="ch-user-wrap">{!!m.attachments?.length && <div className="ch-atts">{m.attachments.map(a => <AttachmentView key={a.path} a={a} />)}</div>}<div className="ch-user selectable">{textOf(m)}</div></div></article>
   return (
     <article className="ch-msg is-assistant" aria-label={m.modelName ?? 'AI'}>
-      <header className="ch-who">{m.brand && <Logo brand={m.brand} size={16} />}<span>{m.modelName ?? 'AI'}</span></header>
+      <header className="ch-who">{m.brand && <LogoTile brand={m.brand} size={22} />}<span>{m.modelName ?? 'AI'}</span></header>
       <div className="ch-body"><AssistantBody m={m} live={live} />
         {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} />}
         {m.status === 'cancelled' && <p className="ch-dim">You stopped this reply.</p>}

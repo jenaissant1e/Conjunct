@@ -5,12 +5,19 @@ import { useStore } from '../../lib/store'
 import type { Settings as S } from '../../lib/types'
 import { Button, confirm, cx, Logo, Segmented, Select, Switch } from '../../ui'
 import { accentFor, appearanceOf, DEFAULT_APPEARANCE, dimFor, onLook, shrinkPicture, themeOf } from '../theme'
-import { setWork, useWork, type Work } from '../../chat/work'
+import { setLook, setWork, useChristmas, useLook, useWork, type Work } from '../../chat/work'
 import { change, changeSoon, Field, setAppearance } from './common'
 
 const THEMES: { id: S['theme']; name: string; note: string }[] = [{ id: 'midnight', name: 'Midnight', note: 'Near black' }, { id: 'graphite', name: 'Graphite', note: 'Softer grey' }, { id: 'daylight', name: 'Daylight', note: 'Light' }]
 const PRESETS: [string, string][] = [['#5b8dff', 'Blue'], ['#2fb8a6', 'Teal'], ['#4fbf67', 'Green'], ['#e0b040', 'Yellow'], ['#ef8a4c', 'Orange'], ['#ef5d6f', 'Red'], ['#e07ab0', 'Pink'], ['#c2c6cc', 'Silver']]
 
+function Festive() {
+  return <Field title="Christmas theme" note="The festive logo, lights along the top and snow on the start screen. By itself it is on from December 1 to January 6."><Switch label="Christmas theme" checked={useChristmas()} onChange={christmas => setLook({ christmas })} /></Field>
+}
+function Bottom() {
+  const on = useLook(s => s.statusBar)
+  return <Field title="Bar at the bottom" note="Folder, branch, permission mode, Preview and Terminal below a code session."><Switch label="Bar at the bottom" checked={on} onChange={statusBar => setLook({ statusBar })} /></Field>
+}
 function ShowWork() {
   const show = useWork(s => s.show)
   return <Field title="AI activity" note="Full shows what an AI thinks, every command with its output and every change, as it happens. Short folds them into one line."><Segmented<Work> label="AI activity" value={show} onChange={setWork} options={[{ value: 'full', label: 'Full' }, { value: 'short', label: 'Short' }]} /></Field>
@@ -60,7 +67,9 @@ export function Appearance({ s }: { s: S }) {
       <Field title="App font"><Segmented label="App font" value={a.uiFont} onChange={uiFont => void setAppearance({ uiFont })} options={[{ value: 'geist', label: 'Geist' }, { value: 'system', label: 'Windows' }]} /></Field>
       <Field title="Code font"><Select label="Code font" value={a.codeFont} onChange={codeFont => void setAppearance({ codeFont })} options={[{ value: 'geist-mono', label: 'Geist Mono' }, { value: 'cascadia', label: 'Cascadia Code' }, { value: 'consolas', label: 'Consolas' }]} /></Field>
       <Field title="Code size"><Slider label="Code size" min={11} max={20} value={a.codeFontSize} unit="px" onChange={codeFontSize => setAppearance({ codeFontSize }, true)} /></Field>
+      <Festive />
       <ShowWork />
+      <Bottom />
       <Field title="Chat width"><Segmented label="Chat width" value={a.chatWidth} onChange={chatWidth => void setAppearance({ chatWidth })} options={[{ value: 'narrow', label: 'Narrow' }, { value: 'normal', label: 'Normal' }, { value: 'wide', label: 'Wide' }]} /></Field>
       <Field title="Corners"><Segmented label="Corners" value={a.corners} onChange={corners => void setAppearance({ corners })} options={[{ value: 'sharp', label: 'Sharp' }, { value: 'soft', label: 'Soft' }, { value: 'round', label: 'Round' }]} /></Field>
       <Field title="Depth" note="Shadows, raised edges and the light behind the message box."><Switch label="Depth" checked={a.depth} onChange={depth => void setAppearance({ depth })} /></Field>

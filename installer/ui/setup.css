@@ -8,7 +8,7 @@ header button:hover { background: #252528; color: #fff; } #close:hover { backgro
 header svg { width: 10px; fill: none; stroke: currentColor; }
 main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20px 44px 44px; text-align: center; }
 #mark { width: 164px; height: 164px; overflow: visible; }
-#mark { fill: #f3eee3; animation: arrive .5s cubic-bezier(.2, .8, .2, 1) both; }
+#mark { animation: arrive .5s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes arrive { from { opacity: 0; transform: scale(.94); } }
 h1 { margin-top: 26px; font-size: 27px; font-weight: 600; letter-spacing: -.022em; line-height: 1.2; }
 #text { margin-top: 8px; color: #b0b0b6; max-width: 34ch; text-wrap: balance; overflow-wrap: anywhere; user-select: text; }

@@ -1,0 +1,11 @@
+/* The Christmas theme. It lies above the app but never takes a click. */
+.xm { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.xm-lights { position: absolute; left: 0; right: 0; top: -2px; display: flex; justify-content: space-between; padding: 0 10px; }
+.xm-lights i { width: 5px; height: 7px; border-radius: 40% 40% 50% 50%; box-shadow: 0 1px 7px 1px currentColor; animation: xm-glow 2.8s ease-in-out infinite; } .xm-lights i:nth-child(even) { margin-top: 2px; }
+@keyframes xm-glow { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.xm-snow { position: absolute; inset: 0; } .xm-snow i { position: absolute; top: -8px; border-radius: 50%; background: #fff; opacity: 0; animation: xm-fall linear infinite; }
+[data-theme='daylight'] .xm-snow i { background: #9db4cf; }
+@keyframes xm-fall { 0% { opacity: 0; transform: translate(0, 0); } 8% { opacity: .55; } 85% { opacity: .35; } 100% { opacity: 0; transform: translate(var(--sway, 0), 102vh); } }
+[data-christmas] .ch-send:not(:disabled):not(.is-stop) { background: #d9363e; color: #fff; } [data-christmas] .sh-update { background: #1f9d55; color: #fff; }
+[data-motion='reduced'] .xm-snow { display: none; } [data-motion='reduced'] .xm-lights i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .xm-snow { display: none; } .xm-lights i { animation: none; } }

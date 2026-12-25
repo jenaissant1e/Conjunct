@@ -5,6 +5,7 @@ import type { Artifact } from '../lib/types'
 import { cx, IconButton } from '../ui'
 import { openArtifact, openLink, projectFiles, rootOf } from './local'
 import { PREVIEW_LANG } from './logic/preview'
+import { parseQuestions, QUESTIONS_LANG } from './logic/questions'
 import { showPage } from './preview'
 import { heal, parsePath, resolvePath, Splitter } from './logic/markdown'
 import { escapeHtml, highlight, renderMarkdown } from './sanitize'
@@ -39,6 +40,13 @@ export const CodeBlock = memo(function CodeBlock({ code, lang, live = false, art
     </div>
   )
 })
+
+/** The questions stay readable in the chat after they were answered. */
+function Asked({ code, live }: { code: string; live: boolean }) {
+  const q = live ? null : parseQuestions(code)
+  if (!q) return live ? <p className="ch-dim">Preparing a question</p> : <CodeBlock code={code} lang="json" />
+  return <ul className="ch-asked">{q.map((x, i) => <li key={i}><b>{x.question}</b>{x.options.length > 0 && <span>{x.options.map(o => o.label).join(' · ')}</span>}</li>)}</ul>
+}
 
 /** A page the AI made, as a button instead of a code block. */
 function PageButton({ target }: { target: string }) {
@@ -78,6 +86,7 @@ export const Markdown = memo(function Markdown({ text, live = false, artifacts }
       {blocks.map((b, i) => {
         const tail = live && i === blocks.length - 1
         if (b.type === 'code' && b.lang === PREVIEW_LANG) return <PageButton key={i} target={tail && b.open ? '' : b.code.trim().split('\n')[0]} />
+        if (b.type === 'code' && b.lang === QUESTIONS_LANG) return <Asked key={i} code={b.code} live={tail && b.open} />
         return b.type === 'code'
           ? <CodeBlock key={i} code={b.code} lang={b.lang} live={tail && b.open} artifact={tail ? undefined : artifacts?.find(a => a.content.trim() === b.code.trim())} />
           : <Html key={i} raw={tail ? heal(b.raw) : b.raw} defs={defs} paths={paths} />

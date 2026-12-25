@@ -3,14 +3,14 @@ import { useStore } from '../lib/store'
 import { Composer } from './Composer'
 import Conversation from './Conversation'
 import { GetStarted } from './GetStarted'
-import { Mark } from '../ui/Mark'
+import { AppIcon } from '../ui/Mark'
 
 const greeting = (h: number) => (h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening')
 function Home() {
   const name = useStore(s => s.settings?.profile.name.trim().split(/\s+/)[0])
   return (
     <div className="ch-home"><div className="ch-home-in">
-      <h1><Mark size={32} className="ch-mark" />{greeting(new Date().getHours())}{name && name !== 'You' ? `, ${name}` : ''}</h1>
+      <h1><AppIcon size={46} className="ch-mark" />{greeting(new Date().getHours())}{name && name !== 'You' ? `, ${name}` : ''}</h1>
       <Composer home placeholder="Ask a question or describe a task" />
       <GetStarted />
     </div></div>

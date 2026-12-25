@@ -116,3 +116,4 @@
 .ui-divider:focus-visible { box-shadow: none; }
 body.ui-resize-x, body.ui-resize-x * { cursor: col-resize !important; }
 body.ui-resize-y, body.ui-resize-y * { cursor: row-resize !important; }
+.ui-logotile { flex: none; display: inline-grid; place-items: center; border-radius: 30%; background: color-mix(in oklab, var(--tile, var(--text-1)) 15%, var(--bg-3)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tile, var(--text-1)) 20%, transparent); }

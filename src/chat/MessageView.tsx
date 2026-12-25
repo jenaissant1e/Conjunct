@@ -5,7 +5,7 @@ import { THOUGHTS } from '../lib/limits'
 import { Lru } from '../lib/lru'
 import { useStore } from '../lib/store'
 import type { Artifact, Attachment, Brand, Checkpoint, Message } from '../lib/types'
-import { Button, cx, IconButton, Logo, Menu, Spinner, Tooltip, type MenuItem } from '../ui'
+import { Button, cx, IconButton, Logo, LogoTile, Menu, Spinner, type MenuItem } from '../ui'
 import { revertTo } from './Revert'
 import { useLayer } from '../ui/layers'
 import { openNote } from '../vault/state'
@@ -128,9 +128,9 @@ export function Waiting({ since, brand }: { since: number; brand?: Brand }) {
   const now = useNow(true)
   return <div className="ch-wait" role="status"><Ponder brand={brand} since={since} now={now} />{now - since > 2500 && <span className="ch-dim ch-num">{duration(now - since)}</span>}</div>
 }
+/** When, how long and, with the user's own API keys, what it cost. Tokens are on the Usage page. */
 export function Facts({ m }: { m: Message }) {
-  const t = m.tokens
-  return <span className="ch-dim ch-num ch-facts">{clock(m.createdAt)}{m.durationMs ? <> · {duration(m.durationMs)}</> : null}{m.cost != null ? <> · {money(m.cost)}</> : null}{t && t.total > 0 ? <> · <Tooltip label={`${t.input.toLocaleString()} read, ${t.output.toLocaleString()} written${t.thinking ? `, ${t.thinking.toLocaleString()} thinking` : ''}${t.cached ? `, ${t.cached.toLocaleString()} reused` : ''}`}><span tabIndex={0}>{t.total.toLocaleString()} tokens</span></Tooltip></> : null}</span>
+  return <span className="ch-dim ch-num ch-facts">{clock(m.createdAt)}{m.durationMs ? <> · {duration(m.durationMs)}</> : null}{m.cost != null ? <> · {money(m.cost)}</> : null}</span>
 }
 
 /** Another connected AI, unless the user doesn't want that. */
@@ -149,7 +149,7 @@ function Assistant({ m, last, busy, artifacts, checkpoint, laterChanges, onUndon
     { label: 'Branch from here', icon: <GitBranch size={14} />, disabled: busy, onSelect: () => branchFrom(m.id) },
   ]
   return <>
-    <header className="ch-who">{m.brand && <Logo brand={m.brand} size={18} />}<span>{m.modelName ?? 'AI'}</span>{effort && !/^(none|off|default)$/i.test(effort) && <span className="ch-dim">{effortLabel(effort)}</span>}</header>
+    <header className="ch-who">{m.brand && <LogoTile brand={m.brand} />}<span>{m.modelName ?? 'AI'}</span>{effort && !/^(none|off|default)$/i.test(effort) && <span className="ch-dim">{effortLabel(effort)}</span>}</header>
     <div className="ch-body">
       <AssistantBody m={m} live={live} artifacts={artifacts} />
       {live && !m.parts.length && <Waiting since={m.createdAt} brand={m.brand} />}

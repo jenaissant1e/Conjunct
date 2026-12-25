@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { ArrowUpCircle, Blocks, BookOpen, CodeXml, FolderOpen, Gauge, Keyboard, Monitor, Palette, Pencil, PlugZap, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkle, TextQuote, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { api } from '../lib/api'
+import { motion } from 'motion/react'
 import { useStore } from '../lib/store'
+import { AppIcon } from '../ui/Mark'
 import { checkUpdate, installUpdate, megabytes, useUpdate } from './update'
 import type { AppInfo, Prompt, Settings as S, Space } from '../lib/types'
 import { Button, confirm, cx, Dialog, IconButton, Kbd, Logo, Select, Spinner, Switch, TextArea, TextField } from '../ui'
@@ -18,12 +20,17 @@ import './settings.css'
 const ExtensionsView = lazy(() => import('../tools/ExtensionsView'))
 const UsageView = lazy(() => import('../tools/UsageView')), Connections = lazy(() => import('./Connections'))
 const EMBED: Partial<Record<SettingsTab, ComponentType>> = { plugins: ExtensionsView, usage: UsageView, connections: Connections }
-const GROUPS: [SettingsTab, LucideIcon][][] = [
-  [['profile', UserRound], ['connections', PlugZap], ['usage', Gauge]],
-  [['appearance', Palette], ['defaults', SlidersHorizontal], ['permissions', ShieldCheck], ['capabilities', Sparkle], ['memory', BookOpen], ['prompts', TextQuote]],
-  [['plugins', Blocks], ['code', CodeXml]],
-  [['shortcuts', Keyboard], ['updates', Monitor]],
+const GROUPS: [string, [SettingsTab, LucideIcon, string][]][] = [
+  ['You', [['profile', UserRound, '#5b8dff'], ['connections', PlugZap, '#37b679'], ['usage', Gauge, '#e0a33c']]],
+  ['Look and behaviour', [['appearance', Palette, '#d873b4'], ['defaults', SlidersHorizontal, '#6d7dff'], ['permissions', ShieldCheck, '#2fb8a6'], ['capabilities', Sparkle, '#9b6bff'], ['memory', BookOpen, '#c98a4b'], ['prompts', TextQuote, '#4da3ff']]],
+  ['Projects', [['plugins', Blocks, '#ef8a4c'], ['code', CodeXml, '#7a8794']]],
+  ['App', [['shortcuts', Keyboard, '#7a8794'], ['updates', Monitor, '#4f9dbf']]],
 ]
+/** One line below the title, so a page says what it is for. */
+const ABOUT: Partial<Record<SettingsTab, string>> = {
+  appearance: 'Colours, text, motion and how chats look.', defaults: 'Which AI starts, how it answers and when you hear from it.', permissions: 'What AIs may do in your projects without asking.', capabilities: 'What your AIs can use. Each switch applies to every AI from the next message on.',
+  memory: 'Notes your AIs can read and add to.', prompts: 'Texts you use often, one click away in the message box.', code: 'Instructions and tools for work in projects.', shortcuts: 'Everything you can do from the keyboard.', updates: 'Version, updates and where your data is.',
+}
 const st = () => useStore.getState(), patch = change
 
 export function ModelSelect({ space, s }: { space: Space; s: S }) {
@@ -99,7 +106,7 @@ function Updates() {
   if (!info) return <p className="sh-muted"><Spinner size={13} /> Checking this version</p>
   return (
     <>
-      <div className="sh-version"><img src="/icon.svg" alt="" width={52} height={52} /><div><h3>Conjunct {info.version}</h3><p>Built {new Date(info.builtAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}</p></div>
+      <div className="sh-version"><AppIcon size={56} /><div><h3>Conjunct {info.version}</h3><p>Built {new Date(info.builtAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })}</p></div>
         {info.sourceDir && <Button variant={info.sourceNewer ? 'primary' : 'soft'} loading={busy} icon={<ArrowUpCircle size={15} />} onClick={() => void update()}>Rebuild</Button>}
         <p className={cx('sh-version-note', info.sourceNewer && 'is-new')}>{!info.sourceDir ? 'Updates keep your chats and settings.' : info.sourceNewer ? 'Source is newer: files changed after this version was built.' : 'This is the newest version of the source.'}</p>
       </div>
@@ -132,11 +139,11 @@ export default function Settings() {
       <nav className="sh-tabs" aria-label="Settings">
         <div className="sh-search"><Search size={15} /><input aria-label="Search settings" placeholder="Search" value={q} spellCheck={false} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && hits[0]) openSettings(hits[0][0], hits[0][1]) }} /></div>
         {words.length ? (hits.length ? hits.map(([id, title]) => <button key={id + title} type="button" className="is-hit" onClick={() => openSettings(id, title)}><span>{title}<small>{TAB_NAME[id]}</small></span></button>) : <p className="sh-none">No setting matches “{q.trim()}”.</p>)
-          : GROUPS.map((g, i) => <div key={i} className="sh-tab-group">{g.map(([id, Icon]) => <button key={id} type="button" data-autofocus={id === tab || undefined} aria-current={id === tab || undefined} className={cx(id === tab && 'is-active')} onClick={() => useShell.setState({ settingsTab: id })}><Icon size={16} /><span>{TAB_NAME[id]}</span></button>)}</div>)}
+          : GROUPS.map(([name, g]) => <div key={name} className="sh-tab-group" role="group" aria-label={name}><h2 aria-hidden>{name}</h2>{g.map(([id, Icon, tint]) => <button key={id} type="button" data-autofocus={id === tab || undefined} aria-current={id === tab || undefined} className={cx(id === tab && 'is-active')} onClick={() => useShell.setState({ settingsTab: id })}>{id === tab && <motion.i layoutId="sh-tab-on" className="sh-tab-on" transition={{ type: 'spring', stiffness: 520, damping: 40 }} aria-hidden />}<em style={{ '--tint': tint } as CSSProperties} aria-hidden><Icon size={14} /></em><span>{TAB_NAME[id]}</span></button>)}</div>)}
       </nav>
       {Embed ? <div className="sh-embed"><Suspense fallback={<div className="sh-waiting"><Spinner size={18} label="Opening" /></div>}><Embed /></Suspense></div>
         : <div className="sh-settings-body"><section key={tab} className="sh-panel" aria-labelledby="sh-tab"><h1 id="sh-tab" className={cx(tab === 'profile' && 'sr-only')}>{TAB_NAME[tab]}</h1>
-          {tab === 'capabilities' && <p className="sh-lead">What your AIs can use. Each switch applies to every AI from the next message on.</p>}
+          {ABOUT[tab] && <p className="sh-lead">{ABOUT[tab]}</p>}
           {tab === 'profile' ? <Profile s={s} /> : tab === 'appearance' ? <Appearance s={s} /> : tab === 'defaults' ? <Defaults s={s} /> : tab === 'permissions' ? <Permissions s={s} /> : tab === 'capabilities' ? <Capabilities s={s} /> : tab === 'memory' ? <Memory s={s} /> : tab === 'prompts' ? <Prompts s={s} /> : tab === 'code' ? <Code s={s} /> : tab === 'shortcuts' ? <dl className="sh-keys">{SHORTCUTS.map(([k, w]) => <div key={k}><dt>{w}</dt><dd><Kbd>{k}</Kbd></dd></div>)}</dl> : <Updates />}
         </section></div>}
     </div>

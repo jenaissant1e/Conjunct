@@ -21,6 +21,15 @@
 .pf-wait { display: grid; place-items: center; min-height: 240px; color: var(--text-3); }
 .pf-form { display: flex; flex-direction: column; gap: 18px; }
 .pf-form-pic { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.pf-card { display: grid; place-items: center; aspect-ratio: 1200 / 630; margin-bottom: 12px; border-radius: var(--r-l); overflow: hidden; background: var(--bg-inset); }
-.pf-card img { display: block; width: 100%; }
 @media (max-width: 860px) { .pf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; } .pf-facts > div:nth-child(4) { border-left: 0; } }
+.pf-studio { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; align-items: start; }
+.pf-stage { position: sticky; top: 0; border-radius: 14px; overflow: hidden; background: var(--bg-inset); box-shadow: var(--shadow-2); } .pf-stage canvas { display: block; width: 100%; } .pf-stage-wait { position: absolute; inset: 0; display: grid; place-items: center; }
+.pf-opts h3 { margin: 18px 0 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); } .pf-opts h3:first-child { margin-top: 0; } .pf-opts .sh-muted { margin-top: 14px; font-size: var(--fs-xs); }
+.pf-opt { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: var(--fs-s); } .pf-opt > span:first-child { flex: 1; min-width: 0; } .pf-opt small { color: var(--text-3); } .pf-opt .sh-range { width: 130px; }
+.pf-file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: var(--fs-xs); }
+.pf-rec { flex: 1; height: 5px; border-radius: 5px; background: var(--bg-3); overflow: hidden; } .pf-rec i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.pf-github { display: flex; align-items: center; gap: 2px; margin-top: 8px !important; } .pf-github button { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px; border-radius: 9px; color: var(--text-1); font-size: var(--fs-s); } .pf-github button:hover { background: var(--bg-2); } .pf-github span { color: var(--text-3); } .pf-github button:last-child { padding: 0 7px; color: var(--text-3); }
+.pf-hub { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; text-align: center; } .pf-hub img { border-radius: 50%; } .pf-hub h3 { display: flex; align-items: center; gap: 6px; font-size: var(--fs-l); font-weight: 600; } .pf-hub p { color: var(--text-3); } .pf-hub .pf-opt { width: 100%; margin-top: 8px; text-align: left; } .pf-hub .sh-muted { display: flex; align-items: center; gap: 8px; } .pf-hub h3 svg, .pf-github svg:nth-of-type(2) { color: var(--accent); }
+.pf-code { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 14px; background: var(--bg-inset); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 24px/1 var(--font-mono); letter-spacing: .08em; } .pf-code svg { color: var(--text-3); }
+.pf-find { display: flex; align-items: flex-end; gap: 8px; } .pf-find > :first-child { flex: 1; } .pf-or { text-align: center; color: var(--text-3); font-size: var(--fs-xs); } .pf-err { margin-top: 12px; color: var(--bad); font-size: var(--fs-s); }
+@media (max-width: 760px) { .pf-studio { grid-template-columns: minmax(0, 1fr); } .pf-stage { position: relative; } }

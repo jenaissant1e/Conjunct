@@ -142,6 +142,8 @@ export interface NoteMeta { id: string; title: string; folder: string; tags: str
 export interface Note extends NoteMeta { text: string; backlinks: { id: string; title: string; context: string }[] }
 export interface VaultInfo { path: string; name: string; noteCount: number }
 export interface VaultGraph { nodes: { id: string; title: string; kind: 'note' | 'tag' | 'missing'; folder: string; degree: number; author: 'you' | 'ai' }[]; links: { source: string; target: string }[] }
+/** An agent an AI started for itself. */
+export interface Helper { id: string; name: string; task: string; model: string; state: 'working' | 'waiting' | 'done' | 'failed' | 'stopped'; step: string; updatedAt: number }
 export interface Release { version: string; notes: string; size: number }
 export interface AppInfo { version: string; builtAt: number; sourceDir: string | null; sourceNewer: boolean; dataDir: string }
 export interface Task { id: string; text: string; status: 'todo' | 'doing' | 'done'; createdAt: number }
@@ -159,7 +161,8 @@ export interface UsageStats {
 }
 /** Plan limits as reported by the AI itself; [] when it does not expose any. */
 export interface Quota { provider: ProviderId; group: string; window: '5h' | 'week' | 'month' | 'other'; label: string; usedPercent: number; resetsAt?: number }
-export interface Profile { name: string; handle?: string; avatar: string | null }  // avatar = data: URL, 256px square
+export interface GithubProfile { login: string; name: string; repos: number; followers: number; verified?: boolean }
+export interface Profile { name: string; handle?: string; avatar: string | null; github?: GithubProfile | null }  // avatar = data: URL, 256px square
 export type TransferApp = 'opencode' | 'antigravity' | 'claude'
 export type TransferTarget = 'opencode' | 'claude' | 'markdown' | 'json'
 export interface ExternalSession { id: string; title: string; project?: string; updatedAt: number; messageCount?: number; imported: boolean }

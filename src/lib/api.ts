@@ -141,6 +141,13 @@ export const api = {
   checkpointDiff: (id: string, rel: string) => call<{ oldText: string; newText: string; binary: boolean; mtime: number }>('checkpoint_diff', { id, rel }),
   /** Puts back only these files. Safety checkpoint first, returned. */
   checkpointRestoreFiles: (id: string, rels: string[]) => call<T.Checkpoint>('checkpoint_restore_files', { id, rels }),
+  githubCanSignIn: () => call<boolean>('github_can_sign_in'), githubSignIn: () => call<{ userCode: string; url: string }>('github_sign_in'), githubSignInStop: () => call<void>('github_sign_in_stop'), githubSignInWait: () => call<T.GithubProfile & { avatar: string | null }>('github_sign_in_wait'),
+  githubFind: (name: string) => call<T.GithubProfile & { avatar: string | null }>('github_find', { name }),
+  profileVideoSave: async (path: string, video: Blob) => {
+    const name = new TextEncoder().encode(path), film = new Uint8Array(await video.arrayBuffer()), body = new Uint8Array(4 + name.length + film.length)
+    new DataView(body.buffer).setUint32(0, name.length, true); body.set(name, 4); body.set(film, 4 + name.length)
+    if (isTauri()) await invoke<void>('profile_video_save', body)
+  },
   profileCardSave: (path: string, png: number[]) => call<void>('profile_card_save', { path, png }),
   usageStats: (days: number) => call<T.UsageStats>('usage_stats', { days }),
   /** Send one by starting the turn text with `/name args`. */
@@ -231,6 +238,9 @@ export const api = {
   // updater.rs
   appInfo: () => call<T.AppInfo>('app_info'),
   appUpdate: () => call<void>('app_update'),
+  /** Agents the AI of this chat started itself. */
+  helpersList: (sessionId: string) => call<T.Helper[]>('helpers_list', { sessionId }),
+  helperLog: (sessionId: string, helperId: string) => call<T.Message>('helper_log', { sessionId, helperId }),
   /** Where Eye finds a page of the chat's project. `local`: on this PC. */
   siteShow: (sessionId: string, target: string) => call<{ url: string; local: boolean }>('site_show', { sessionId, target }),
   /** The newest published version, or null when this is it. */

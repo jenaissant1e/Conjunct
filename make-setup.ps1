@@ -8,6 +8,7 @@ $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\.bun\bin;$env:PATH"
 $slash = $root -replace '\\', '/'
 # Later rules win, so the cache rules come after the folder that contains it. Encoded form: the folder may have spaces.
 $env:CARGO_ENCODED_RUSTFLAGS = @("--remap-path-prefix=$root=app", "--remap-path-prefix=$slash=app", "--remap-path-prefix=$cache\cargo=cargo", "--remap-path-prefix=$slash/.cache/cargo=cargo") -join [char]0x1f
+$env:CL = "-d1trimfile:$cache\cargo\"
 New-Item -ItemType Directory -Force "$cache\tmp" | Out-Null
 function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what failed (code $LASTEXITCODE)." } }
 Set-Location $root

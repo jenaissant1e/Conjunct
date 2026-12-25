@@ -1,5 +1,5 @@
-/* Memory Vault. Warm = written by you, green = written by an AI, in the notes and in the graph. */
-.vt { --vt-you: color-mix(in oklab, var(--warn) 58%, var(--text-1)); --vt-ai: var(--ok); --vt-quiet: color-mix(in oklab, var(--text-3) 78%, var(--bg-1)); --vt-space: var(--bg-0);
+/* Memory Vault. In a note, warm = written by you and green = written by an AI. In the galaxy, colour = the kind of note. */
+.vt { --vt-you: color-mix(in oklab, var(--warn) 58%, var(--text-1)); --vt-ai: var(--ok); --vt-quiet: color-mix(in oklab, var(--text-3) 78%, var(--bg-1)); --vt-space: #05060d;
   height: 100%; min-width: 0; display: flex; flex-direction: column; background: var(--bg-1); container: vt / inline-size; }
 [data-theme='daylight'] .vt { --vt-you: color-mix(in oklab, var(--warn) 74%, var(--bg-2)); }
 .vt button { text-align: left; }
@@ -109,8 +109,8 @@
 .vt-canvas { position: absolute; inset: 0; display: block; cursor: grab; touch-action: none; } .vt-canvas:active { cursor: grabbing; }
 .vt-canvas:focus-visible { box-shadow: none; outline: 2px solid var(--accent-line); outline-offset: -3px; }
 .vt-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.vt-label { position: absolute; left: 0; top: 0; font-size: 12px; font-weight: 500; line-height: 15px; white-space: nowrap; color: var(--text-1); text-shadow: 0 0 3px var(--vt-space), 0 0 6px var(--vt-space), 0 1px 2px var(--vt-space); will-change: transform; }
-.vt-label[data-kind='tag'], .vt-label[data-kind='missing'] { color: var(--text-3); } .vt-label[data-kind='focus'] { font-weight: 650; z-index: 1; }
+.vt-label { position: absolute; left: 0; top: 0; font-size: 12px; font-weight: 500; line-height: 15px; white-space: nowrap; color: #eef1ff; text-shadow: 0 0 3px var(--vt-space), 0 0 6px var(--vt-space), 0 1px 2px var(--vt-space); will-change: transform; }
+.vt-label[data-kind='tag'], .vt-label[data-kind='missing'] { color: #8f98b8; } .vt-label[data-kind='focus'] { font-weight: 650; z-index: 1; }
 .vt-float { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none; z-index: 2; } .vt-float > :not(.vt-grow) { pointer-events: auto; }
 .vt-float .ui-input, .vt-float .ui-select, .vt-float .ui-iconbtn { background: var(--bg-2); height: 34px; } .vt-float .ui-iconbtn { width: 34px; box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--hl), var(--shadow-1); } .vt-float .ui-iconbtn.is-active { background: var(--bg-3); } .vt-float .ui-select { max-width: 170px; }
 .vt-find { position: relative; width: 220px; }
@@ -131,6 +131,10 @@
 .vt-flat { position: absolute; inset: 58px 0 50px; overflow-y: auto; padding: 0 12px; background: var(--bg-1); } .vt-flat-note { padding: 10px; color: var(--text-2); font-size: var(--fs-s); } .vt-flat ul { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; }
 .vt-flat button { display: grid; grid-template-columns: auto minmax(120px, 1fr) 2fr auto; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); } .vt-flat li { content-visibility: auto; contain-intrinsic-size: 40px; } .vt-flat button:hover, .vt-flat .is-on { background: var(--bg-2); }
 .vt-flat strong, .vt-flat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-flat strong { font-weight: 550; } .vt-flat span { color: var(--text-3); } .vt-flat em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text-3); }
+
+.vt i.vt-star { flex: none; display: inline-block; width: 8px; height: 8px; margin: 0 1px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, currentColor 55%); box-shadow: 0 0 7px 1px color-mix(in oklab, currentColor 65%, transparent); } .vt i.vt-star.is-missing { background: none; box-shadow: inset 0 0 0 1.5px currentColor; } [data-theme='daylight'] .vt i.vt-star { background: currentColor; filter: saturate(1.3) brightness(.82); }
+.vt-kinds-map { position: absolute; left: 12px; top: 62px; display: flex; flex-direction: column; gap: 1px; max-height: calc(100% - 130px); overflow-y: auto; padding: 5px; border-radius: 14px; background: rgb(10 12 22 / .62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); backdrop-filter: blur(10px); z-index: 2; }
+.vt-kinds-map button { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px; border-radius: 9px; color: #dfe4f7; font-size: var(--fs-xs); transition: background var(--dur-1); } .vt-kinds-map button:hover { background: rgb(255 255 255 / .09); } .vt-kinds-map span { flex: 1; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vt-kinds-map em { font-style: normal; color: #8f98b8; font-variant-numeric: tabular-nums; }
 
 /* Dialogs (rendered outside .vt) */
 .vt-new { display: flex; flex-direction: column; gap: 16px; } .vt-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

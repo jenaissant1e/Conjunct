@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUp, Bookmark, BookOpen, ChevronDown, File, FilePlus2, Flag, Folder, FolderOpen, GitFork, Columns2, Paperclip, Plus, Square, X } from 'lucide-react'
+import { ArrowUp, Bookmark, BookOpen, ChevronDown, File, FilePlus2, Flag, Folder, FolderOpen, GitFork, Columns2, Paperclip, Plus, SlidersHorizontal, Square, X } from 'lucide-react'
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { open as pickFiles } from '@tauri-apps/plugin-dialog'
@@ -23,10 +23,11 @@ import { rank, replaceTrigger, triggerAt } from './logic/triggers'
 import { AttachmentView } from './MessageView'
 import { DuoPicker } from './Duo'
 import { PersonaPicker } from '../agents/PersonaPicker'
-import { CostMeter } from './Cost'
 import { ModelPicker } from './ModelPicker'
 import { RulesPicker } from './RulesPicker'
 import { AgentPicker } from './AgentPicker'
+import { ProjectSwitch } from '../code/Projects'
+import { setLook, useLook } from './work'
 
 const base64 = (f: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = () => no(r.error); r.readAsDataURL(f) })
 const MAX = 20 * 1048576
@@ -82,7 +83,7 @@ export function Composer({ placeholder, autoFocus = true, home }: { placeholder?
   const [caret, setCaret] = useState(0), [shut, setShut] = useState<string | null>(null), [hot, setHot] = useState(0), [over, setOver] = useState(false), [hint, setHint] = useState(''), [isRepo, setRepo] = useState(false)
   const [files, setFiles] = useState<string[]>([]), [notes, setNotes] = useState<NoteMeta[]>([]), [skills, setSkills] = useState<Skill[]>([]), [loading, setLoading] = useState(false)
   const { note } = useAccess(), redirect = useLocal(s => busy && s.redirect === session?.id), ready = !!text.trim() || attachments.length > 0, stops = busy && !ready
-  const st = useStore.getState
+  const st = useStore.getState, tools = useLook(x => x.tools), fresh = useLocal(x => x.newPersona), set = !!(session ? session.persona || session.agent : fresh) || (!session && worktree)   // set: something in the hidden tools is switched on
 
   const setText = useCallback((t: string) => setDraft(key, { text: t }), [key])
   const attach = useCallback((l: Attachment[]) => { if (l.length) setDraft(key, { attachments: mergeAttachments(useLocal.getState().drafts[key]?.attachments ?? [], l) }) }, [key])
@@ -261,12 +262,14 @@ export function Composer({ placeholder, autoFocus = true, home }: { placeholder?
             ...(prompts?.length ? ['sep' as const, ...prompts.slice(0, 7).map(p => ({ label: p.name, icon: <Bookmark size={15} />, onSelect: () => st().draft(p.text) }))] : []),
           ]} />
           {code && <ModePicker />}
+          <Tooltip label={tools ? 'Fewer tools' : 'More tools'}><button type="button" className={cx('ch-tool-btn ch-more', tools && 'is-open')} aria-expanded={tools} aria-label={tools ? 'Hide tools' : 'Agents, rules and more'} onClick={() => setLook({ tools: !tools })}><SlidersHorizontal size={15} aria-hidden />{!tools && set && <i aria-hidden />}</button></Tooltip>
+          {tools && <span className="ch-tools-in">
           <PersonaPicker />
           {code && !session && isRepo && <Tooltip label="The AI works on a separate copy of the project. You choose later whether to merge it."><button type="button" className={cx('ch-tool-btn', worktree && 'is-on')} aria-pressed={worktree} onClick={() => useStore.setState({ useWorktree: !worktree })}><GitFork size={14} aria-hidden /><span className="ch-hide-s">Separate copy</span></button></Tooltip>}
           {code && !home && root && model && <RulesPicker root={root} provider={model.provider} />}
           {code && !home && root && model?.provider === 'opencode' && <AgentPicker root={root} sessionId={session?.id} sessionAgent={session?.agent} />}
+          </span>}
           <span className="ch-grow" />
-          {session && view === 'session' && <CostMeter sessionId={session.id} />}
           {session && view === 'session' && <ContextMeter messages={session.messages} />}
           {!home && <><ModelPicker visionOnly={!!blind} /><DuoPicker /></>}
           {busy && ready && <IconButton label="Stop the reply" tip="top" onClick={() => st().stop()}><Square size={12} fill="currentColor" /></IconButton>}
@@ -276,6 +279,7 @@ export function Composer({ placeholder, autoFocus = true, home }: { placeholder?
         </div>
       </div>
       {home && <div className="ch-under"><PlacePicker /><span className="ch-grow" /><ModelPicker visionOnly={!!blind} /><DuoPicker /></div>}
+      {code && !home && !session && <div className="ch-under"><ProjectSwitch side="top" compact /></div>}
       <CommandDialogs checkpoints={checkpoints} />
       {over && <div className="ch-drop" aria-hidden><Paperclip size={18} />Drop to attach</div>}
     </div>

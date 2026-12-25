@@ -12,6 +12,8 @@ import { Palette } from './shell/Palette'
 import { Sidebar } from './shell/Sidebar'
 import { TitleBar, VIEW_NAME } from './shell/TitleBar'
 import { Toasts } from './shell/Toasts'
+import { UpdateNotice } from './shell/UpdateNotice'
+import { Christmas } from './shell/Christmas'
 import { chime } from './shell/chime'
 import { SettingsWindow } from './shell/SettingsWindow'
 import { useShortcuts } from './shell/shortcuts'
@@ -76,7 +78,7 @@ export default function App() {
         <TitleBar />
         <div className={cx('sh-body', !open && 'is-wide')} style={{ '--side-w': `${width}px` } as React.CSSProperties}><Sidebar /><Main /></div>
       </div>
-      <SettingsWindow /><Palette /><Toasts /><UiHost />{Diagnostics && <Suspense><Diagnostics /></Suspense>}
+      <SettingsWindow /><Palette /><Christmas /><UpdateNotice /><Toasts /><UiHost />{Diagnostics && <Suspense><Diagnostics /></Suspense>}
     </MotionConfig>
   )
 }

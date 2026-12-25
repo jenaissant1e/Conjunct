@@ -103,6 +103,27 @@ const codeMain = addSession('code', 'Add a planting window', 25 * MIN, D, [
   ], now - 26 * MIN, D, { durationMs: 41_000 }),
 ], { project: P1, goal: 'Show planting ranges everywhere' })
 addSession('code', 'Print layout for the calendar', 4 * HOUR, C, [userMsg('Make the calendar print on one page', now - 4 * HOUR), aiMsg([{ type: 'text', text: 'Done. The print view now scales to one landscape page.' }], now - 4 * HOUR, C)], { project: P1, worktree: { path: 'C:\\Users\\you\\AppData\\Local\\Conjunct\\worktrees\\garden-planner-a1b2', branch: 'vision/a1b2', base: 'main' } })
+const swarm = addSession('code', 'Kestrel landing page', 3 * MIN, 'antigravity:gemini-4-hydrogen', [userMsg('/swarm build a landing page for Kestrel, my trace viewer', now - 4 * MIN), aiMsg([
+  { type: 'thinking', text: 'Three builders, one checker. Before they start I need the look and the stack.' },
+  { type: 'text', text: 'Four agents are ready. Before they build the page, three quick choices:\n\n```vision-questions\n' + JSON.stringify({ questions: [
+    { header: 'Website', question: 'What kind of website should the swarm build?', options: [{ label: 'Product landing page', description: 'One page that explains and sells Kestrel', recommended: true }, { label: 'Portfolio', description: 'Shows several projects' }, { label: 'Documentation', description: 'Guides and a reference' }] },
+    { header: 'Stack', question: 'Which stack should it use?', options: [{ label: 'HTML, CSS and JavaScript', description: 'Opens without a build step', recommended: true }, { label: 'Vite and React', description: 'Better if it will grow into an app' }] },
+    { header: 'Look', question: 'Which looks do you like?', multiple: true, options: [{ label: 'Dark and technical' }, { label: 'Light and minimal' }, { label: 'Colourful with motion' }] },
+  ] }) + '\n```' },
+], now - 3 * MIN, 'antigravity:gemini-4-hydrogen')], { project: P2, access: 'full' })
+const helpers: T.Helper[] = [
+  { id: 'agent-architect', name: 'architect', task: 'Writes the HTML structure and drawings', model: 'gemini-4-hydrogen-high', state: 'done', step: '', updatedAt: now - 2 * MIN },
+  { id: 'agent-stylist', name: 'stylist', task: 'Writes the colours, layout and components', model: 'gemini-4-hydrogen-high', state: 'working', step: 'Writes tokens.css', updatedAt: now },
+  { id: 'agent-interactivity', name: 'interactivity', task: 'Tabs, price switch and form', model: 'gemini-4-hydrogen-high', state: 'working', step: 'Runs node --check main.js', updatedAt: now },
+  { id: 'agent-verifier', name: 'verifier', task: 'Checks the finished page on desktop and phone', model: 'gemini-4-hydrogen-high', state: 'waiting', step: '', updatedAt: now - MIN },
+]
+const helperParts: T.Part[] = [
+  { type: 'thinking', text: 'The architect has fixed the class names, so I can start with the colours and spacing.' },
+  { type: 'tool', tool: { id: 'h1', title: 'index.html', kind: 'read', status: 'done', paths: [`${P2}\\index.html`] } },
+  { type: 'text', text: 'Dark background, one green accent, 8 px spacing.' },
+  { type: 'tool', tool: { id: 'h2', title: 'tokens.css', kind: 'edit', status: 'done', paths: [`${P2}\\styles\\tokens.css`], diff: { path: `${P2}\\styles\\tokens.css`, oldText: null, newText: ':root {\n  --bg: #0c1110;\n  --ink: #e8efe9;\n  --accent: #3ecf8e;\n}\n' } } },
+  { type: 'tool', tool: { id: 'h3', title: 'bunx stylelint styles', kind: 'execute', status: 'running', input: 'bunx stylelint styles', paths: [] } },
+]
 addSession('code', 'Import recipes from a photo', 28 * HOUR, K, [userMsg('Import recipes from a photo', now - 28 * HOUR), aiMsg([], now - 28 * HOUR, K, { status: 'error', error: 'OpenCode stopped answering. Send the message again.' })], { project: P2, access: 'full' })
 addSession('code', 'Speed up the search box', 6 * DAY, Q, [userMsg('Speed up the search box', now - 6 * DAY), aiMsg([{ type: 'text', text: 'Search now waits 80 ms after the last key.' }], now - 6 * DAY, Q)], { project: P2 })
 const meta = ({ messages, ...m }: T.Session): T.SessionMeta => ({ ...m, messageCount: messages.length })
@@ -206,7 +227,7 @@ const external: Record<T.TransferApp, T.ExternalSession[]> = {
 }
 const OLD_APP = (files[`${P1}\\src\\App.tsx`] ?? '').replace('main>', 'div>'), before = (rel: string): string | null => (rel.endsWith('frost.ts') ? OLD_TS : rel.endsWith('App.tsx') ? OLD_APP : null)
 let checkpoints: T.Checkpoint[] = [{ id: 'k1', sessionId: codeMain, messageId: need(codeMain).messages[1].id, createdAt: now - 27 * MIN, label: 'Before: plantingWindow should return a range', filesChanged: 2 }]
-let app: T.AppInfo = { version: '1.4.0', builtAt: now - 9 * HOUR, sourceDir: null, sourceNewer: false, dataDir: 'C:\\Users\\you\\AppData\\Local\\Conjunct' }
+let app: T.AppInfo = { version: '1.5.0', builtAt: now - 9 * HOUR, sourceDir: null, sourceNewer: false, dataDir: 'C:\\Users\\you\\AppData\\Local\\Conjunct' }
 
 /* ---------- automations ---------- */
 const at = (h: number, m: number, addDays = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); d.setDate(d.getDate() + addDays); return d.getTime() }
@@ -277,8 +298,12 @@ async function stream(sid: string, msg: T.Message, text: string) {
       if (!stop()) await say('text', '1. Add lettuce to `src/crops.ts` with a 4 week lead.\n2. Run the tests.\n\nNo open questions.')
     } else {
       const anti = msg.modelKey?.startsWith('antigravity'), crops = `${P1}\\src\\crops.ts`, command = /\blongcommand\b/.test(text) ? Array.from({ length: 40 }, (_, i) => `echo "step ${i + 1}"`).join('\n') : 'bun test'
+      const plan = (n: number) => { const todos = ['Add lettuce to the crop list', 'Run the tests', 'Show the page'].map((content, i) => ({ content, status: i < n ? 'completed' : i === n ? 'in_progress' : 'pending' })), t: T.ToolCall = { id: 'plan', title: 'Plan', kind: 'think', status: n > 2 ? 'done' : 'running', paths: [], input: JSON.stringify({ todos }) }, at = msg.parts.findIndex(p => p.type === 'tool' && p.tool.id === 'plan'); if (at < 0) msg.parts.push({ type: 'tool', tool: t }); else msg.parts[at] = { type: 'tool', tool: t }; turn({ ...base, type: 'tool', tool: t }) }
+      if (!stop()) plan(0)
       if (!stop()) await step({ id: uid(), title: 'Edit src/crops.ts', kind: 'edit', status: 'pending', paths: [crops], diff: { path: crops, oldText: files[crops], newText: files[crops].replace(']\n', "  { name: 'Lettuce', weeks: 4 },\n]\n") } }, 'edit', 'src/crops.ts', s.access !== 'ask' || !!anti, '')
+      if (!stop()) plan(1)
       if (!stop()) await step({ id: uid(), title: 'bun test', kind: 'execute', status: 'pending', input: command, paths: [] }, 'command', command, s.access === 'full', '15 pass\n0 fail\nRan 15 tests across 3 files. [231ms]')
+      if (!stop()) plan(3)
       if (!stop()) await say('text', 'Lettuce is in the crop list with a 4 week lead, and the tests cover it.\n\n```vision-preview\nindex.html\n```')
     }
   } else await say('text', /\blong\b/i.test(text) ? Array(6).fill(MD).join('\n') : MD, 22)
@@ -424,8 +449,11 @@ const cmds: Record<string, (a: any) => unknown> = {
   browser_site: ({ id }) => ({ origin: new URL(eyeTabs.find(t => t.id === id)?.url ?? 'https://example.com').origin, security: 'secure', cert: { subject: 'example.com', issuer: 'Example CA', protocol: 'TLS 1.3', validTo: 1830000000 }, rules: eyeRules }), browser_rules: () => eyeRules, browser_rule_set: ({ origin, kind, allow }) => { eyeRules = eyeRules.filter(r => r.origin !== origin || r.kind !== kind); if (allow !== null) eyeRules.push({ origin, kind, allow }) },
   browser_history: ({ query, limit }) => eyeSeen.filter(v => (v.title + v.url).toLowerCase().includes(query.toLowerCase())).slice(0, limit), browser_history_delete: ({ ids }) => { eyeSeen = eyeSeen.filter(v => !ids.includes(v.id)) }, browser_icons: () => ({}), browser_bookmarks: () => eyeMarks, browser_bookmark_save: ({ bookmark: b }) => { const n = { ...b, id: b.id || Date.now() }; eyeMarks = eyeMarks.some(x => x.id === n.id) ? eyeMarks.map(x => (x.id === n.id ? n : x)) : [...eyeMarks, n]; return n }, browser_bookmark_delete: ({ id }) => { eyeMarks = eyeMarks.filter(b => b.id !== id && b.parent !== id) }, browser_bookmarks_import: () => 0, browser_download: ({ id, action }) => { if (action === 'remove') eyeFiles = eyeFiles.filter(d => d.id !== id) },
   app_info: () => app, app_update: async () => { await wait(1500); app = { ...app, builtAt: Date.now(), sourceNewer: false } }, reveal_path: () => undefined,
+  helpers_list: ({ sessionId }) => (sessionId === swarm ? helpers : []), helper_log: ({ helperId }) => { const h = helpers.find(x => x.id === helperId)!; return { id: h.id, role: 'assistant', createdAt: now - 3 * MIN, status: h.state === 'working' ? 'streaming' : 'done', parts: h.state === 'waiting' ? helperParts.slice(0, 1) : helperParts } },
   site_show: ({ target }) => ({ url: /^https?:/.test(target) ? target : `http://127.0.0.1:43210/${target}`, local: true }),
-  release_check: () => slow(500, { version: '1.5.0', notes: 'New: voice assistant.\nFixed: small things.', size: 17_300_000 }), release_install: async () => { for (let i = 1; i <= 20; i++) { await wait(150); emit('vc:update', { progress: i / 20 }) } throw 'This is a preview, so nothing is installed.' },
+  github_can_sign_in: () => true, github_sign_in: () => slow(500, { userCode: 'WDJB-MJHT', url: 'https://github.com/login/device' }), github_sign_in_stop: () => {}, github_sign_in_wait: () => slow(6000, { login: 'jenaissante', name: 'Jenaissante', repos: 12, followers: 34, verified: true, avatar: null }),
+  github_find: ({ name }: { name: string }) => slow(500, { login: name.replace(/^.*\//, '').replace(/^@/, ''), name: 'Jenaissante', repos: 12, followers: 34, avatar: null }),
+  release_check: () => slow(500, { version: '1.6.0', notes: 'New: voice assistant.\nFixed: small things.', size: 17_300_000 }), release_install: async () => { for (let i = 1; i <= 20; i++) { await wait(150); emit('vc:update', { progress: i / 20 }) } throw 'This is a preview, so nothing is installed.' },
 }
 export function install() {
   installMock(async (cmd, args) => { await wait(8); const f = cmds[cmd]; if (!f) throw `The preview has no "${cmd}" command.`; return clone(await f(clone(args))) }, listen)

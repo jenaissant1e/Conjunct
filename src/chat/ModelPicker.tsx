@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Eye, Search, Star } from 'lucide-react'
 import { useStore } from '../lib/store'
 import type { Model } from '../lib/types'
-import { Button, cx, Dialog, Logo, Popover } from '../ui'
+import { Button, cx, Dialog, Logo, LogoTile, Popover } from '../ui'
 import { EffortSlider } from './EffortSlider'
 import { focusComposer } from './local'
 import { compact } from './logic/parts'
@@ -76,7 +76,7 @@ function AiPicker({ visionOnly }: { visionOnly?: boolean }) {
   return (
     <Popover open={open} onOpenChange={set} align="end" side="top" className="ch-models-pop" label="Choose an AI" trigger={
       <button type="button" className="ch-pick" aria-label={model ? `AI: ${model.name}. Change` : 'Choose an AI'} title="Change AI (Ctrl+M)">
-        {model ? <><Logo brand={model.brand} size={16} /><span className="ch-pick-name">{model.name}</span></> : <span className="ch-pick-name">Choose an AI</span>}<ChevronDown size={13} aria-hidden />
+        {model ? <><LogoTile brand={model.brand} size={22} /><span className="ch-pick-name">{model.name}</span></> : <span className="ch-pick-name">Choose an AI</span>}<ChevronDown size={13} aria-hidden />
       </button>}>
       {close => <ModelList value={key} visionOnly={visionOnly} footer onPick={m => { if (m.key !== key) useStore.getState().selectModel(m.key); close(); focusComposer() }} />}
     </Popover>

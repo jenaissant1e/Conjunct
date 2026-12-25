@@ -1,4 +1,5 @@
 import './styles/base.css'
+import './styles/motion.css'
 import './shell/shell.css'
 import { createRoot } from 'react-dom/client'
 import { isTauri } from '@tauri-apps/api/core'
@@ -16,7 +17,7 @@ const words = document.getElementById('boot-text')
 async function start() {
   if (import.meta.env.DEV && !isTauri()) (await import('./lib/mock')).install()
   void loadWork.chat().catch(() => undefined)          // first screen, fetched alongside the data
-  void import('./chat/preview').then(p => { turnHooks.shown = p.previewAfter; p.watchPreviews() })
+  void Promise.all([import('./chat/preview'), import('./chat/helpers')]).then(([p, h]) => { turnHooks.shown = (sid, m) => { p.previewAfter(sid, m); h.noteQuestions(sid, m) }; p.watchPreviews(); h.watchHelpers() })
   await startQueue()                                   // before anything can be sent or restored
   await useStore.getState().init()                     // settings and lists only; the AI engines start afterwards
   await restoreSide()
